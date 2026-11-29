@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useContext } from 'react';
 import { Bot, User, Brain, Volume2, VolumeX, Mic, Square, Send, RotateCcw } from 'lucide-react';
 import './Assistente.css';
 import CardChat, { type CardChatDados, type EstadoConfirmacao } from '../chat/CardChat';
@@ -8,6 +8,7 @@ import { useWhisper } from '../../useWhisper';
 import { API_URL } from '../../api/config';
 import { getAccessToken } from '../../api/session';
 import { escolherVoz } from '../../utils/voz';
+import { AuthContext } from '../../context/authContexto';
 
 interface Message {
   id: string | number;
@@ -123,9 +124,33 @@ const Assistente: React.FC = () => {
     };
   }, []);
 
+  // A conversa em memória pertence a quem estava logado quando ela foi carregada.
+  // Se a pessoa muda com esta tela aberta (logout, ou login de outra conta), o estado
+  // não pode seguir para o próximo usuário: a tela é pública e continua montada.
+  const auth = useContext(AuthContext);
+  const idAtual = auth?.user?.id ?? null;
+  const restaurandoSessao = auth?.isAuthLoading ?? false;
+  const donoRef = useRef<string | null>(localStorage.getItem('userId'));
+
+  useEffect(() => {
+    if (restaurandoSessao) return; // o cookie ainda está restaurando a sessão
+    if (idAtual === donoRef.current) return;
+    const haviaDono = donoRef.current !== null;
+    donoRef.current = idAtual;
+    if (!haviaDono) return; // visitante que acabou de entrar: não havia conversa de outra pessoa
+    window.speechSynthesis?.cancel();
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    segundoPlano.carregando = false;
+    setIsLoadingDaTela(false);
+    setMessagesDaTela(carregarConversa()); // a do novo usuário, ou só a mensagem inicial
+  }, [idAtual, restaurandoSessao]);
+
   useEffect(() => {
     const chave = chaveConversa();
     if (!chave) return;
+    // Nunca grava a conversa de um usuário na chave de outro.
+    if (donoRef.current && chave !== `chat_conversa_${donoRef.current}`) return;
     try {
       localStorage.setItem(chave, JSON.stringify(messages));
     } catch {
@@ -213,6 +238,20 @@ const Assistente: React.FC = () => {
 
   const mudarConfirmacao = (msgId: Message['id'], confirmacao: EstadoConfirmacao) =>
     setMessages(prev => prev.map(msg => (msg.id === msgId ? { ...msg, confirmacao } : msg)));
+
+  // "Alterar" leva para a tela de Agendamento e desmonta esta tela antes do efeito que
+  // salva a conversa rodar. Por isso grava já, e o card não volta aberto ao retornar.
+  const alterarReserva = (msgId: Message['id']) => {
+    const novas = messages.map(msg => (msg.id === msgId ? { ...msg, confirmacao: 'alterada' as const } : msg));
+    setMessagesDaTela(novas);
+    const chave = chaveConversa();
+    if (!chave) return;
+    try {
+      localStorage.setItem(chave, JSON.stringify(novas));
+    } catch {
+      // sem espaço ou bloqueado: o card só volta como estava
+    }
+  };
 
   const mudarFinalidade = (msgId: Message['id'], finalidade: string) =>
     setMessages(prev => prev.map(msg => (msg.id === msgId ? { ...msg, finalidade } : msg)));
@@ -434,6 +473,7 @@ const Assistente: React.FC = () => {
                     onFinalidade={(valor) => mudarFinalidade(msg.id, valor)}
                     onConfirmar={(finalidade) => confirmarReserva(msg.id, finalidade)}
                     onDescartar={() => descartarReserva(msg.id)}
+                    onAlterar={() => alterarReserva(msg.id)}
                   />
                 )}
 
