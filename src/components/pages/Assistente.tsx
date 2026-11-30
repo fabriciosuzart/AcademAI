@@ -521,7 +521,7 @@ const Assistente: React.FC = () => {
               <button
                 type="button"
                 className={`icon-button mic-button ${isRecording ? 'listening' : ''}`}
-                onClick={isRecording ? stopRecording : startRecording}
+                onClick={isRecording ? stopRecording : () => startRecording()}
                 disabled={isLoading || isTranscribing}
                 title={isRecording ? "Parar gravação" : "Falar no microfone"}
                 aria-label={isRecording ? "Parar de gravar e transcrever" : "Gravar uma mensagem de voz (transcrita no próprio navegador)"}

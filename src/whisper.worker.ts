@@ -4,8 +4,17 @@ import { pipeline, env, type AutomaticSpeechRecognitionPipeline, type ProgressCa
 env.allowRemoteModels = false; 
 env.allowLocalModels = true; 
 
-// Usa a URL absoluta do servidor para o Vite não tentar "empacotar" a pasta public
-env.localModelPath = self.location.origin + '/models/'; 
+// Caminho relativo à origem do app (public/models). Precisa ser relativo: com uma
+// URL completa ("http://.../models/"), o Transformers.js 4 não confere se o
+// tokenizer existe na pasta local e, com allowRemoteModels = false, carrega o
+// Whisper sem tokenizer. A transcrição falhava com "Cannot read properties of
+// null (reading 'feature_extractor')" em todo navegador sem os arquivos em cache.
+env.localModelPath = '/models/';
+
+// Teto de tokens da transcrição. Uma gravação de 5 a 8 s de fala cabe com folga;
+// sem o teto, um áudio ruim pode prender o Whisper num laço ("que é que é...")
+// até o máximo do modelo (448 tokens), por dezenas de segundos.
+const MAX_TOKENS_TRANSCRICAO = 96;
 
 // Opções do ONNX Runtime: binários servidos de public/wasm e uma thread só.
 // O objeto `wasm` é do próprio runtime (somente leitura no tipo): ajusta os campos dele.
@@ -55,6 +64,7 @@ self.addEventListener('message', async (event: MessageEvent) => {
             const output = await transcriber(audio, {
                 language: 'portuguese',
                 task: 'transcribe',
+                max_new_tokens: MAX_TOKENS_TRANSCRICAO,
             });
             // Um áudio só: o resultado é um objeto (lista só quando entram vários áudios).
             const text = Array.isArray(output) ? (output[0]?.text ?? '') : output.text;
