@@ -48,10 +48,27 @@ function copiarImagensDoSeed() {
 
 const SENHA_PADRAO = 'senha123';
 
+// E-mail do administrador geral. Ele é também a conta que envia e recebe os
+// e-mails do sistema (painel → Configurações → E-mail de envio), por isso é um
+// e-mail real. Antes era o fictício admin@academai.com: bancos criados com ele
+// são corrigidos por atualizarEmailDoAdmin() ao rodar o seed.
+export const EMAIL_ADMIN = 'tcc2026eng@gmail.com';
+export const EMAIL_ADMIN_ANTIGO = 'admin@academai.com';
+
+/** Troca admin@academai.com pelo e-mail real num banco antigo (sem duplicar o admin). */
+export async function atualizarEmailDoAdmin(cliente = prisma) {
+    const antigo = await cliente.user.findUnique({ where: { email: EMAIL_ADMIN_ANTIGO } });
+    if (!antigo) return;
+    const novo = await cliente.user.findUnique({ where: { email: EMAIL_ADMIN } });
+    if (novo) return; // os dois existem: não mexe, para não apagar ninguém
+    await cliente.user.update({ where: { id: antigo.id }, data: { email: EMAIL_ADMIN } });
+    console.log(`   E-mail do administrador atualizado: ${EMAIL_ADMIN_ANTIGO} → ${EMAIL_ADMIN}`);
+}
+
 const usuarios = [
     {"name":"Fabricio Suzart Andrade","email":"fa215446@alunos.unisanta.br","ra":"215446","role":"ADMIN","isActive":true,"trainings":""},
     {"name":"Juliana Pallin","email":"ja214707@alunos.unisanta.br","ra":"214707","role":"ALUNO","isActive":true,"trainings":"Cortadora a Laser,Prototipadora,Impressora 3D Bambu LAB"},
-    {"name":"Administrador Geral","email":"admin@academai.com","ra":"ADMIN001","role":"ADMIN","isActive":true,"trainings":""},
+    {"name":"Administrador Geral","email":EMAIL_ADMIN,"ra":"ADMIN001","role":"ADMIN","isActive":true,"trainings":""},
     {"name":"Professor Responsável","email":"prof@academai.com","ra":"PROF001","role":"PROFESSOR","isActive":true,"trainings":""},
     {"name":"Aluno 1","email":"aluno1@academai.com","ra":"ALU001","role":"ALUNO","isActive":true,"trainings":""},
     {"name":"Aluno 2","email":"aluno2@academai.com","ra":"ALU002","role":"ALUNO","isActive":true,"trainings":""}
@@ -82,6 +99,7 @@ const horariosBloqueados = [];
 export async function semearCadastros() {
     console.log('🌱 Semeando cadastros do laboratorio...');
     copiarImagensDoSeed();
+    await atualizarEmailDoAdmin();
     const senhaHash = await bcrypt.hash(SENHA_PADRAO, 12); // RNF03: custo mínimo 12, como no servidor
 
     // upsert por chave unica: rodar duas vezes nao duplica nada.

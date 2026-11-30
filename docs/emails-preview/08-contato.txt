@@ -1,0 +1,22 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[AVISO] Nova mensagem de contato
+
+Nome: Maria Oliveira
+
+E-mail para resposta: maria.oliveira@exemplo.edu.br
+
+Assunto: Problema em Equipamento
+
+----
+
+Mensagem:
+A cortadora a laser está com o botão de emergência solto.
+Podem verificar antes da aula de quinta?
+
+Responder a Maria Oliveira: mailto:maria.oliveira@exemplo.edu.br?subject=Re%3A%20Problema%20em%20Equipamento
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Mensagem enviada pelo formulário de contato do AcademAI.
+Acessar o AcademAI: http://localhost:5173/

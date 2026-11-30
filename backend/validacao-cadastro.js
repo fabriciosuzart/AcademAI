@@ -7,13 +7,15 @@
 // RF01: "e-mail institucional (com validacao de formato e verificacao de
 // dominio institucional) e senha (minimo 8 caracteres, letras e numeros)".
 //
-// O dominio institucional e parametrizavel (o documento enfatiza configuracao
-// sem tocar no codigo): defina INSTITUTIONAL_EMAIL_DOMAINS (lista separada por
-// virgula) em producao. O padrao 'academai.com' cobre as contas do seed e a
-// demo local sem configuracao extra. Subdominios (ex.: aluno.academai.com)
-// sao aceitos.
+// Os dominios aceitos sao parametrizaveis (o documento enfatiza configuracao
+// sem tocar no codigo): INSTITUTIONAL_EMAIL_DOMAINS (lista separada por
+// virgula) substitui o padrao. O padrao vale em qualquer maquina sem
+// configuracao: unisanta.br (inclui alunos.unisanta.br), gmail.com e
+// outlook.com/outlook.com.br, alem de academai.com, das contas do seed.
+// Subdominios sao aceitos (ex.: alunos.unisanta.br).
+export const DOMINIOS_PADRAO = 'academai.com,unisanta.br,gmail.com,outlook.com,outlook.com.br';
 
-export const DOMINIOS_INSTITUCIONAIS = (process.env.INSTITUTIONAL_EMAIL_DOMAINS || 'academai.com')
+export const DOMINIOS_INSTITUCIONAIS = (process.env.INSTITUTIONAL_EMAIL_DOMAINS || DOMINIOS_PADRAO)
     .split(',')
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean);
@@ -30,7 +32,7 @@ export function validarEmailInstitucional(email) {
         (d) => dominio === d || dominio.endsWith('.' + d)
     );
     if (!permitido) {
-        return `Use um e-mail institucional (${DOMINIOS_INSTITUCIONAIS.join(', ')}).`;
+        return `Use um e-mail de um destes domínios: ${DOMINIOS_INSTITUCIONAIS.join(', ')}.`;
     }
     return null;
 }

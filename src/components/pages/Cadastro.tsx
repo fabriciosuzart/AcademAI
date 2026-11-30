@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, GraduationCap, Tag, Lock, KeyRound, Sparkles } from 'lucide-react';
 import './Cadastro.css';
+import CampoSenha from '../CampoSenha';
 import { API_URL } from '../../api/config';
 
 const Cadastro: React.FC = () => {
@@ -184,8 +185,7 @@ const Cadastro: React.FC = () => {
                                 <label htmlFor="password">Criar Senha</label>
                                 <div className="input-wrapper">
                                     <span className="input-icon"><Lock size={18} aria-hidden="true" /></span>
-                                    <input
-                                        type="password"
+                                    <CampoSenha
                                         id="password"
                                         autoComplete="new-password"
                                         placeholder="Mínimo 8 caracteres"
@@ -201,8 +201,7 @@ const Cadastro: React.FC = () => {
                                 <label htmlFor="confirmPassword">Confirmar Senha</label>
                                 <div className="input-wrapper">
                                     <span className="input-icon"><KeyRound size={18} aria-hidden="true" /></span>
-                                    <input
-                                        type="password"
+                                    <CampoSenha
                                         id="confirmPassword"
                                         autoComplete="new-password"
                                         placeholder="Repita a senha"

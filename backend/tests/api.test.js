@@ -47,7 +47,7 @@ describe('Autenticação e controle de acesso', () => {
     });
 
     it('decisão de reserva só aceita APROVADA ou REJEITADA (RF14)', async () => {
-        const admin = await entrar('admin@academai.com');
+        const admin = await entrar('tcc2026eng@gmail.com');
         const r = await request(BASE_URL).put('/api/appointments/1/status')
             .set({ Authorization: `Bearer ${admin.token}` }).send({ status: 'QUALQUER' });
         expect(r.status).toBe(400);
@@ -66,5 +66,41 @@ describe('Regras de reserva (RF08)', () => {
         const r = await request(BASE_URL).put('/api/config/reservas')
             .set({ Authorization: `Bearer ${aluno.token}` }).send({ limiteReservasAtivas: 1 });
         expect(r.status).toBe(403);
+    });
+});
+
+describe('E-mail de envio (remetente configurável)', () => {
+    it('exige login e perfil ADMIN para ler, alterar e testar', async () => {
+        expect((await request(BASE_URL).get('/api/config/email')).status).toBe(401);
+        const aluno = await entrar('aluno1@academai.com');
+        const prof = await entrar('prof@academai.com');
+        for (const u of [aluno, prof]) {
+            const auth = { Authorization: `Bearer ${u.token}` };
+            expect((await request(BASE_URL).get('/api/config/email').set(auth)).status).toBe(403);
+            expect((await request(BASE_URL).put('/api/config/email').set(auth).send({ conta: 'x@unisanta.br' })).status).toBe(403);
+            expect((await request(BASE_URL).post('/api/config/email/teste').set(auth).send({ para: 'x@unisanta.br' })).status).toBe(403);
+        }
+    });
+
+    it('admin lê a configuração sem nenhuma credencial SMTP na resposta', async () => {
+        const admin = await entrar('tcc2026eng@gmail.com');
+        const r = await request(BASE_URL).get('/api/config/email').set({ Authorization: `Bearer ${admin.token}` });
+        expect(r.status).toBe(200);
+        expect(r.body).toHaveProperty('efetivo.endereco');
+        expect(typeof r.body.smtp.senhaDefinida).toBe('boolean');
+        expect(JSON.stringify(r.body)).not.toMatch(/SMTP_PASS|"pass"|"password"|"senha"|senhaCifrada/i);
+    });
+
+    it('recusa endereço inválido sem alterar nada', async () => {
+        const admin = await entrar('tcc2026eng@gmail.com');
+        const auth = { Authorization: `Bearer ${admin.token}` };
+        const antes = (await request(BASE_URL).get('/api/config/email').set(auth)).body.config;
+        const r = await request(BASE_URL).put('/api/config/email').set(auth).send({ conta: 'nao-e-email' });
+        expect(r.status).toBe(400);
+        expect((await request(BASE_URL).get('/api/config/email').set(auth)).body.config).toEqual(antes);
+        // a conta de envio é sempre o e-mail do próprio admin
+        expect((await request(BASE_URL).put('/api/config/email').set(auth).send({ conta: 'outra.conta@gmail.com' })).status).toBe(400);
+        // destinatário de teste inválido é recusado antes de qualquer envio
+        expect((await request(BASE_URL).post('/api/config/email/teste').set(auth).send({ para: 'x@y' })).status).toBe(400);
     });
 });

@@ -1,0 +1,17 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[SEGURANÇA] Recuperação de senha
+
+Use a senha temporária abaixo para entrar no AcademAI.
+Ela vale por 60 minutos. Ao fazer login, você será solicitado a criar uma nova senha.
+
+Sua senha temporária: Kx7m-P2qa-9TzR
+
+Entrar no AcademAI: http://localhost:5173/login
+
+Não foi você que pediu? Entre com a senha temporária e crie uma nova senha, ou procure o administrador do laboratório.
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Você recebeu esta mensagem porque possui cadastro no AcademAI.
+Acessar o AcademAI: http://localhost:5173/

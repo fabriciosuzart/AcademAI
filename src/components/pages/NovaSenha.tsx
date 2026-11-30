@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
+import CampoSenha from '../CampoSenha';
 import api from '../../api/axios';
 import { mensagemDeErro } from '../../utils/erros';
 import { useAuth } from '../../context/useAuth';
@@ -53,11 +54,11 @@ const NovaSenha: React.FC = () => {
                     <form className="login-form" onSubmit={handleSubmit}>
                         <div className="login-field">
                             <label>Nova Senha</label>
-                            <input type="password" value={password} onChange={e=>setPassword(e.target.value)} required />
+                            <CampoSenha value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" required />
                         </div>
                         <div className="login-field">
                             <label>Confirmar Senha</label>
-                            <input type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} required />
+                            <CampoSenha value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="new-password" required />
                         </div>
                         <button type="submit" className="login-button" style={{background: 'linear-gradient(135deg, #e11d48, #be123c)'}}>
                             Salvar e Entrar

@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { EMAIL_ADMIN } from './seed-cadastros.js';
 
 const prisma = new PrismaClient();
 
@@ -29,7 +30,7 @@ const reservas = [
         id: 1, date: '2026-05-29', time: '15:00', endTime: '16:00',
         justification: 'projeto', status: 'CANCELADA', rejectionReason: null,
         createdAt: '2026-05-30T00:44:47.583Z',
-        email: 'admin@academai.com', emailAprovador: 'admin@academai.com', equipmentId: 4
+        email: EMAIL_ADMIN, emailAprovador: EMAIL_ADMIN, equipmentId: 4
     },
     {
         id: 3, date: '2026-06-11', time: '10:00', endTime: '10:30',
@@ -47,7 +48,7 @@ const reservas = [
         id: 5, date: '2026-07-08', time: '11:00', endTime: '13:00',
         justification: 'teste04', status: 'CANCELADA', rejectionReason: null,
         createdAt: '2026-06-10T00:35:31.538Z',
-        email: 'admin@academai.com', emailAprovador: 'admin@academai.com', equipmentId: 4
+        email: EMAIL_ADMIN, emailAprovador: EMAIL_ADMIN, equipmentId: 4
     },
     {
         id: 6, date: '2026-06-11', time: '15:00', endTime: '16:30',

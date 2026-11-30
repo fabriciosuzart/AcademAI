@@ -1,0 +1,18 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[APROVADA] Reserva aprovada
+
+Olá, Carlos,
+
+Sua reserva de Cortadora a Laser para 2026-12-07, das 10:00 às 11:30 foi aprovada automaticamente.
+
+- Equipamento: Cortadora a Laser
+- Data: 07/12/2026 (segunda-feira)
+- Horário: 10:00 às 11:30
+
+Ver minhas reservas: http://localhost:5173/perfil
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Você recebeu esta mensagem porque possui cadastro no AcademAI.
+Acessar o AcademAI: http://localhost:5173/

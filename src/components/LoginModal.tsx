@@ -3,6 +3,7 @@ import { useAuth } from '../context/useAuth';
 import api from '../api/axios';
 import './LoginModal.css';
 import { mensagemDeErro } from '../utils/erros';
+import CampoSenha from './CampoSenha';
 
 const LoginModal: React.FC = () => {
   const { isLoginModalOpen, closeLoginModal, login, pendingAction } = useAuth();
@@ -64,8 +65,7 @@ const LoginModal: React.FC = () => {
           </div>
           <div className="form-group">
             <label>Senha</label>
-            <input 
-              type="password" 
+            <CampoSenha
               autoComplete="current-password"
               value={password} 
               onChange={e => setPassword(e.target.value)} 

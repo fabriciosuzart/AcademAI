@@ -34,10 +34,19 @@ describe('Bloqueio de login (auth-regras.js)', () => {
 });
 
 describe('Validação de cadastro (validacao-cadastro.js)', () => {
-    it('aceita só e-mail institucional válido', () => {
+    it('aceita só e-mail válido dos domínios permitidos', () => {
         expect(validarEmailInstitucional('aluno@academai.com')).toBeNull();
         expect(validarEmailInstitucional('aluno@alunos.academai.com')).toBeNull();
-        expect(validarEmailInstitucional('aluno@gmail.com')).toMatch(/institucional/);
+        expect(validarEmailInstitucional('ana@unisanta.br')).toBeNull();
+        expect(validarEmailInstitucional('ja214707@alunos.unisanta.br')).toBeNull();
+        expect(validarEmailInstitucional('ana.souza@gmail.com')).toBeNull();
+        expect(validarEmailInstitucional('ana@outlook.com')).toBeNull();
+        expect(validarEmailInstitucional('ana@outlook.com.br')).toBeNull();
+        expect(validarEmailInstitucional('ana@GMAIL.COM')).toBeNull();
+        expect(validarEmailInstitucional('ana@yahoo.com.br')).toMatch(/domínios/);
+        expect(validarEmailInstitucional('ana@hotmail.com')).toMatch(/domínios/);
+        expect(validarEmailInstitucional('ana@unisanta.br.falso.com')).toMatch(/domínios/);
+        expect(validarEmailInstitucional('ana@fakegmail.com')).toMatch(/domínios/);
         expect(validarEmailInstitucional('sem-arroba')).toMatch(/válido/);
     });
 

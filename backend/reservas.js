@@ -13,7 +13,7 @@ import { comTrava } from './trava.js';
 import { clausulaDeConflito, paraMinutos, somarMinutos, sugerirHorarios, DURACAO_PADRAO } from './horarios.js';
 import { contarReservasAtivas, sujeitoAoLimite, validarRegrasTemporais, REGRAS_RESERVA } from './config-reservas.js';
 import { buscarBloqueioQueImpede } from './bloqueios.js';
-import { notificar } from './notificacoes.js';
+import { notificar, detalhesDaReserva } from './notificacoes.js';
 import { registrarAuditoria, detalhe, ACOES } from './auditoria.js';
 import { podeAvaliar } from './escopo.js';
 import { hojeISO, somarDias } from './chat_intent.js';
@@ -68,30 +68,33 @@ export async function gravarReserva(prisma, { usuario, equipamento, date, time, 
         detail: detalhe({ reserva: reserva.id, equipamento: equipamento.name, data: date, inicio: time, fim: endTime, status, origem }),
     });
 
+    // Só a apresentação do e-mail (quadro de detalhes); o texto é o mesmo da tela.
+    const detalhes = detalhesDaReserva({ equipamento: equipamento.name, data: date, inicio: time, fim: endTime });
     if (status === 'APROVADA') {
         await notificar(prisma, usuario.id, 'RESERVA_APROVADA',
-            `Sua reserva de ${equipamento.name} para ${quando} foi aprovada automaticamente.`, reserva.id);
+            `Sua reserva de ${equipamento.name} para ${quando} foi aprovada automaticamente.`, reserva.id, { detalhes });
     } else {
         await notificar(prisma, usuario.id, 'NOVA_PENDENTE',
-            `Sua reserva de ${equipamento.name} para ${quando} foi enviada e aguarda aprovação.`, reserva.id);
+            `Sua reserva de ${equipamento.name} para ${quando} foi enviada e aguarda aprovação.`, reserva.id, { detalhes });
         await notificarAvaliadores(prisma, {
             papelSolicitante: usuario.role,
             modelo: equipamento.modelo,
             mensagem: `${usuario.name} solicitou reserva de ${equipamento.name} para ${quando}. Aguarda sua aprovação.`,
             relatedId: reserva.id,
+            detalhes: detalhesDaReserva({ solicitante: usuario.name, equipamento: equipamento.name, data: date, inicio: time, fim: endTime, justificativa: justification ? String(justification).trim().slice(0, 500) : '' }),
         });
     }
     return resultado;
 }
 
 /** Notifica administradores e os professores cujo escopo cobre o equipamento (RF13/RN02). */
-export async function notificarAvaliadores(prisma, { papelSolicitante, modelo, mensagem, relatedId, tipo = 'NOVA_PENDENTE' }) {
+export async function notificarAvaliadores(prisma, { papelSolicitante, modelo, mensagem, relatedId, tipo = 'NOVA_PENDENTE', detalhes }) {
     const candidatos = await prisma.user.findMany({
         where: { role: { in: ['PROFESSOR', 'ADMIN'] }, isActive: true },
         select: { id: true, role: true, isActive: true, escopoAprovacao: true },
     });
     for (const avaliador of candidatos.filter((a) => podeAvaliar(a, { papelSolicitante, modelo }))) {
-        await notificar(prisma, avaliador.id, tipo, mensagem, relatedId);
+        await notificar(prisma, avaliador.id, tipo, mensagem, relatedId, { publico: 'avaliador', detalhes });
     }
 }
 

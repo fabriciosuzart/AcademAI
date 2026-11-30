@@ -830,6 +830,11 @@
   margin-bottom: 12px;
 }
 
+/* Campo de senha com olho: a margem fica no invólucro (CampoSenha). */
+.password-form .campo-senha {
+  margin-bottom: 12px;
+}
+
 .password-help {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

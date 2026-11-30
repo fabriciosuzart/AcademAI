@@ -8,8 +8,9 @@
  *   - banco SQLite (prisma/academai.db), com VACUUM INTO: cópia consistente
  *     mesmo com o servidor rodando, sem copiar o arquivo no meio de uma escrita;
  *   - vector_cache.json (índice do RAG), a pasta documents/ (acervo) e, quando
- *     existirem, acervo.json (versões e acesso dos documentos) e
- *     regras-reservas.json (regras definidas pelo administrador).
+ *     existirem, acervo.json (versões e acesso dos documentos),
+ *     regras-reservas.json (regras definidas pelo administrador) e
+ *     config-email.json (conta de envio dos e-mails, com a senha cifrada).
  *
  * Política (pode ser mudada pelas variáveis abaixo):
  *   - uma cópia por dia em <destino>/diario, mantendo as 7 mais recentes;
@@ -42,8 +43,10 @@ const MANTER_SEMANAIS = Math.max(1, parseInt(args.semanais, 10) || 4);
 const BANCO = path.join(BACKEND_DIR, 'prisma', 'academai.db');
 const CACHE = path.join(BACKEND_DIR, 'vector_cache.json');
 const DOCUMENTOS = path.join(BACKEND_DIR, 'documents');
-// Metadados do acervo (versão e nível de acesso, RN11/RN12) e regras de reserva do administrador (RF08).
-const EXTRAS = ['acervo.json', 'regras-reservas.json'].map((nome) => path.join(BACKEND_DIR, nome));
+// Metadados do acervo (versão e nível de acesso, RN11/RN12), regras de reserva do administrador (RF08)
+// e conta de envio dos e-mails do painel (config-email.json; a senha vai cifrada e a chave
+// backend/.email-key fica de fora de propósito — ao restaurar em outra máquina, informe a senha de novo).
+const EXTRAS = ['acervo.json', 'regras-reservas.json', 'config-email.json'].map((nome) => path.join(BACKEND_DIR, nome));
 
 const doisDigitos = (n) => String(n).padStart(2, '0');
 

@@ -103,3 +103,29 @@ export interface Bloqueio {
   equipmentId: number | null;
   equipment: { name: string } | null;
 }
+
+/** Servidor sugerido para um e-mail (domínio conhecido ou registro MX). */
+export interface ServidorSugerido {
+  provedor: string;
+  servidor: string;
+  porta: number;
+  seguranca: 'ssl' | 'starttls';
+  ajuda: string;
+  origem: 'dominio' | 'mx';
+}
+
+/** GET/PUT /api/config/email — a conta de envio é o e-mail do admin (só ADMIN). A senha nunca vem na resposta. */
+export interface ConfigEmail {
+  admin: { id: number; nome: string; email: string };
+  contaEhSua: boolean;
+  dono: { nome: string; email: string } | null;
+  config: { conta: string; remetenteNome: string; servidor: string; porta: number; seguranca: '' | 'ssl' | 'starttls'; urlSistema: string };
+  senhaDefinida: boolean;
+  padrao: { remetenteNome: string };
+  efetivo: { nome: string; endereco: string; origem: 'painel' | 'env' | 'nenhuma'; urlSistema: string };
+  smtp: { configurado: boolean; ativo: boolean; origem: 'painel' | 'env' | 'nenhuma'; servidor: string | null; porta: number | null; conta: string; verificadoEm: string | null };
+  sugestao: ServidorSugerido | null;
+  avisos: string[];
+  message?: string;
+  aviso?: string | null;
+}

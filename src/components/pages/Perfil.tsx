@@ -11,10 +11,12 @@ import { formatarIntervalo } from "../../utils/horarios";
 import AppointmentDetailsModal from "../perfil/AppointmentDetailsModal";
 import EditUserModal from "../perfil/EditUserModal";
 import EditEquipmentModal from "../perfil/EditEquipmentModal";
+import CampoSenha from "../CampoSenha";
 import { API_URL, urlDoArquivo } from '../../api/config';
 import { mensagemDeErro } from '../../utils/erros';
 import type {
   Bloqueio, LogAuditoria, ReservaComRelacoes, ReservaHistorico, ResumoRelatorio, VisaoGeral, RespostaSessao,
+  ConfigEmail,
 } from '../../types/api';
 import { escolherVoz, rotuloDaVoz } from '../../utils/voz';
 import { erroDeSenha } from '../../utils/senha';
@@ -84,6 +86,19 @@ const ROTULOS_ACESSO: Record<NivelAcesso, string> = {
   todos: "Todos os usuários",
   professores: "Professores e administradores",
   administradores: "Somente administradores",
+};
+
+// Envio de e-mails: o servidor vem do que está salvo ou da sugestão para o e-mail do admin.
+const formularioEmail = (dados: ConfigEmail) => {
+  const usarSalvo = dados.contaEhSua && dados.config.servidor;
+  return {
+    senha: "",
+    remetenteNome: dados.config.remetenteNome,
+    servidor: usarSalvo ? dados.config.servidor : dados.sugestao?.servidor || "",
+    porta: String((usarSalvo ? dados.config.porta : dados.sugestao?.porta) || ""),
+    seguranca: (usarSalvo ? dados.config.seguranca : dados.sugestao?.seguranca) || "",
+    urlSistema: dados.config.urlSistema,
+  };
 };
 
 /** Campos do formulário de regras de reserva (RF08/RF15), com rótulo e unidade. */
@@ -178,6 +193,16 @@ const Perfil: React.FC = () => {
   // RF08 — regras de reserva editadas pelo administrador
   const [regrasForm, setRegrasForm] = useState<RegrasReserva>(REGRAS_PADRAO);
   const [salvandoRegras, setSalvandoRegras] = useState(false);
+  // Envio de e-mails (só ADMIN): a conta é o e-mail do próprio admin; ele informa a senha de app.
+  const [configEmail, setConfigEmail] = useState<ConfigEmail | null>(null);
+  const [emailForm, setEmailForm] = useState({ senha: "", remetenteNome: "", servidor: "", porta: "", seguranca: "", urlSistema: "" });
+  const [mostrarAvancado, setMostrarAvancado] = useState(false);
+  const [salvandoEmail, setSalvandoEmail] = useState(false);
+  const [emailTeste, setEmailTeste] = useState("");
+  const [testandoEmail, setTestandoEmail] = useState(false);
+  // Enquanto o admin não digita outro, o teste vai para o próprio e-mail dele.
+  const emailTesteEditado = useRef(false);
+  const [msgEmail, setMsgEmail] = useState<{ tipo: "success" | "error" | "info"; texto: string } | null>(null);
   const [loadingAI, setLoadingAI] = useState(false);
   const [messageAI, setMessageAI] = useState("");
   const [msgTypeAI, setMsgTypeAI] = useState<"success" | "error" | "info">("info");
@@ -373,6 +398,77 @@ const Perfil: React.FC = () => {
       alert("Erro ao salvar as regras: " + mensagemDeErro(error, "Erro de conexão com o servidor."));
     } finally {
       setSalvandoRegras(false);
+    }
+  };
+
+  const aplicarConfigEmail = (dados: ConfigEmail) => {
+    setConfigEmail(dados);
+    setEmailForm(formularioEmail(dados));
+    setEmailTeste((atual) => (emailTesteEditado.current ? atual : dados.admin.email));
+    if (!dados.sugestao && !dados.config.servidor) setMostrarAvancado(true);
+  };
+
+  const carregarConfigEmail = async () => {
+    try {
+      const { data } = await api.get<ConfigEmail>("/config/email");
+      setConfigEmail(data);
+      setEmailForm(formularioEmail(data));
+      setEmailTeste((atual) => (emailTesteEditado.current ? atual : data.admin.email));
+      if (!data.sugestao && !data.config.servidor) setMostrarAvancado(true);
+    } catch (error) {
+      setMsgEmail({ tipo: "error", texto: mensagemDeErro(error, "Não foi possível carregar a configuração de e-mail.") });
+    }
+  };
+
+  const handleSalvarEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSalvandoEmail(true);
+    setMsgEmail({ tipo: "info", texto: "Salvando e testando a conexão com o seu e-mail..." });
+    try {
+      const corpo: Record<string, unknown> = {
+        remetenteNome: emailForm.remetenteNome,
+        servidor: emailForm.servidor,
+        porta: emailForm.porta ? Number(emailForm.porta) : 0,
+        seguranca: emailForm.seguranca,
+        urlSistema: emailForm.urlSistema,
+      };
+      if (emailForm.senha) corpo.senha = emailForm.senha;
+      const { data } = await api.put<ConfigEmail>("/config/email", corpo);
+      aplicarConfigEmail(data);
+      setMsgEmail(data.aviso ? { tipo: "info", texto: data.aviso } : { tipo: "success", texto: data.message || "Configuração salva." });
+    } catch (error) {
+      setMsgEmail({ tipo: "error", texto: mensagemDeErro(error, "Erro de conexão com o servidor.") });
+    } finally {
+      setSalvandoEmail(false);
+    }
+  };
+
+  const handleRemoverConta = async () => {
+    if (!window.confirm("Desligar o envio de e-mails e apagar a senha guardada? Os e-mails ficarão só no console do servidor até você informar a senha de novo.")) return;
+    setSalvandoEmail(true);
+    setMsgEmail(null);
+    try {
+      const { data } = await api.delete<ConfigEmail>("/config/email/conta");
+      aplicarConfigEmail(data);
+      setMsgEmail({ tipo: "success", texto: data.message || "Envio desligado." });
+    } catch (error) {
+      setMsgEmail({ tipo: "error", texto: mensagemDeErro(error, "Erro de conexão com o servidor.") });
+    } finally {
+      setSalvandoEmail(false);
+    }
+  };
+
+  const handleTestarEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTestandoEmail(true);
+    setMsgEmail({ tipo: "info", texto: "Conectando ao servidor SMTP..." });
+    try {
+      const { data } = await api.post("/config/email/teste", { para: emailTeste });
+      setMsgEmail({ tipo: "success", texto: data.message });
+    } catch (error) {
+      setMsgEmail({ tipo: "error", texto: mensagemDeErro(error, "Erro de conexão com o servidor.") });
+    } finally {
+      setTestandoEmail(false);
     }
   };
 
@@ -883,6 +979,7 @@ const Perfil: React.FC = () => {
       fetchEquipment();
       fetchBlockedDates();
       carregarRegras();
+      carregarConfigEmail();
     }
   }, [isAdmin]);
 
@@ -982,6 +1079,8 @@ const Perfil: React.FC = () => {
       // Atualiza a sessão (navbar e localStorage) com o nome e o e-mail novos.
       login({ ...data.user, token: getAccessToken() || "" });
       setUserData((prev) => ({ ...prev, name: data.user.name, email: data.user.email }));
+      // O e-mail do admin é a conta de envio: atualiza o cartão "E-mail de envio".
+      if (userRole === "ADMIN") carregarConfigEmail();
       alert("Dados atualizados com sucesso.");
     } catch (error) {
       alert("Erro ao salvar seus dados: " + mensagemDeErro(error, "falha de conexão com o servidor."));
@@ -2184,20 +2283,17 @@ const Perfil: React.FC = () => {
                 </div>
                 <form onSubmit={handlePasswordUpdate} className="password-form">
                   <label>Senha atual</label>
-                  <input
-                    type="password"
+                  <CampoSenha
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                   />
                   <label>Nova senha</label>
-                  <input
-                    type="password"
+                  <CampoSenha
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
                   <label>Confirmar nova senha</label>
-                  <input
-                    type="password"
+                  <CampoSenha
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
@@ -2277,6 +2373,150 @@ const Perfil: React.FC = () => {
                       {salvandoRegras ? "Salvando..." : "Salvar regras"}
                     </button>
                   </form>
+                </div>
+              )}
+
+              {isAdmin && (
+                <div className="settings-card">
+                  <div className="settings-header">
+                    <h3>E-mail de envio</h3>
+                    <span>
+                      {!configEmail
+                        ? "Carregando..."
+                        : configEmail.smtp.origem === "painel"
+                          ? configEmail.smtp.verificadoEm
+                            ? `● Conectado em ${new Date(configEmail.smtp.verificadoEm).toLocaleString("pt-BR")}`
+                            : "● Salvo, conexão ainda não confirmada"
+                          : configEmail.smtp.origem === "env"
+                            ? "● Usando a conta antiga do .env"
+                            : "● Sem conta: e-mails só no console"}
+                    </span>
+                  </div>
+                  <p className="treino-ajuda">
+                    Os e-mails do sistema saem do <strong>seu e-mail de administrador</strong>, que também recebe as
+                    notificações de administrador (novas solicitações, cancelamentos) e as mensagens do formulário de
+                    contato. Basta informar a <strong>senha de app</strong> dele: o servidor é descoberto sozinho e nada
+                    precisa ser configurado no servidor do AcademAI. A senha fica guardada cifrada e nunca é exibida.
+                  </p>
+                  {configEmail && (
+                    <p className="treino-ajuda">
+                      <strong>Conta de envio:</strong> {configEmail.admin.email}
+                      {configEmail.sugestao && <> · {configEmail.sugestao.provedor} ({configEmail.sugestao.servidor}:{configEmail.sugestao.porta})</>}
+                      <br />
+                      Para usar outro e-mail, troque-o em <strong>Dados pessoais</strong>; a conta de envio acompanha.
+                    </p>
+                  )}
+                  {configEmail?.dono && (
+                    <p className="treino-msg treino-msg-info">
+                      Hoje os e-mails saem de {configEmail.dono.email} ({configEmail.dono.nome}). Ao salvar aqui,
+                      passam a sair do seu e-mail.
+                    </p>
+                  )}
+                  {configEmail?.avisos.map((aviso) => (
+                    <p key={aviso} className="treino-msg treino-msg-info">{aviso}</p>
+                  ))}
+                  <form onSubmit={handleSalvarEmail} className="password-form">
+                    <label htmlFor="email-senha">Senha de app de {configEmail?.admin.email || "seu e-mail"}</label>
+                    <CampoSenha
+                      id="email-senha"
+                      maxLength={200}
+                      autoComplete="new-password"
+                      placeholder={
+                        configEmail?.senhaDefinida && configEmail.contaEhSua
+                          ? "•••••••• já salva (deixe em branco para manter)"
+                          : "Ex.: abcd efgh ijkl mnop"
+                      }
+                      value={emailForm.senha}
+                      onChange={(e) => setEmailForm((f) => ({ ...f, senha: e.target.value }))}
+                    />
+                    {configEmail?.sugestao?.ajuda && <p className="treino-ajuda">{configEmail.sugestao.ajuda}</p>}
+                    <label htmlFor="email-remetente-nome">Nome que aparece para quem recebe</label>
+                    <input
+                      id="email-remetente-nome"
+                      type="text"
+                      maxLength={80}
+                      placeholder="AcademAI"
+                      value={emailForm.remetenteNome}
+                      onChange={(e) => setEmailForm((f) => ({ ...f, remetenteNome: e.target.value }))}
+                    />
+                    <button type="button" className="secondary-btn" onClick={() => setMostrarAvancado((v) => !v)} aria-expanded={mostrarAvancado}>
+                      {mostrarAvancado ? "Ocultar configuração avançada" : "Configuração avançada"}
+                    </button>
+                    {mostrarAvancado && (
+                      <>
+                        <label htmlFor="email-servidor">Servidor de envio (preenchido sozinho para Gmail, Yahoo, iCloud, Zoho e e-mails institucionais no Google ou na Microsoft; se não, peça ao TI)</label>
+                        <input
+                          id="email-servidor"
+                          type="text"
+                          maxLength={253}
+                          placeholder="smtp.gmail.com"
+                          value={emailForm.servidor}
+                          onChange={(e) => setEmailForm((f) => ({ ...f, servidor: e.target.value }))}
+                        />
+                        <label htmlFor="email-porta">Porta</label>
+                        <input
+                          id="email-porta"
+                          type="number"
+                          min={1}
+                          max={65535}
+                          placeholder="587"
+                          value={emailForm.porta}
+                          onChange={(e) => setEmailForm((f) => ({ ...f, porta: e.target.value }))}
+                        />
+                        <label htmlFor="email-seguranca">Segurança</label>
+                        <select
+                          id="email-seguranca"
+                          className="pf-s14"
+                          value={emailForm.seguranca}
+                          onChange={(e) => setEmailForm((f) => ({ ...f, seguranca: e.target.value }))}
+                        >
+                          <option value="">Automática pela porta</option>
+                          <option value="starttls">STARTTLS (porta 587)</option>
+                          <option value="ssl">SSL/TLS (porta 465)</option>
+                        </select>
+                        <label htmlFor="email-url">Endereço do AcademAI usado nos botões dos e-mails (vazio = padrão)</label>
+                        <input
+                          id="email-url"
+                          type="url"
+                          maxLength={200}
+                          placeholder={configEmail?.efetivo.urlSistema || "http://localhost:5173"}
+                          value={emailForm.urlSistema}
+                          onChange={(e) => setEmailForm((f) => ({ ...f, urlSistema: e.target.value }))}
+                        />
+                      </>
+                    )}
+                    <div className="settings-actions">
+                      {configEmail?.config.conta && (
+                        <button type="button" className="secondary-btn" onClick={handleRemoverConta} disabled={salvandoEmail}>
+                          Desligar envio
+                        </button>
+                      )}
+                      <button type="submit" className="secondary-btn" disabled={salvandoEmail}>
+                        {salvandoEmail ? "Conectando..." : "Salvar e conectar"}
+                      </button>
+                    </div>
+                  </form>
+                  <form onSubmit={handleTestarEmail} className="password-form">
+                    <label htmlFor="email-teste">Enviar e-mail de teste para</label>
+                    <input
+                      id="email-teste"
+                      type="email"
+                      required
+                      maxLength={254}
+                      placeholder="seu.email@instituicao.edu.br"
+                      value={emailTeste}
+                      onChange={(e) => {
+                        emailTesteEditado.current = true;
+                        setEmailTeste(e.target.value);
+                      }}
+                    />
+                    <button type="submit" className="secondary-btn" disabled={testandoEmail || !configEmail?.smtp.ativo}>
+                      {testandoEmail ? "Enviando..." : "Enviar teste"}
+                    </button>
+                  </form>
+                  {msgEmail && (
+                    <p className={`treino-msg treino-msg-${msgEmail.tipo}`} role="status">{msgEmail.texto}</p>
+                  )}
                 </div>
               )}
 

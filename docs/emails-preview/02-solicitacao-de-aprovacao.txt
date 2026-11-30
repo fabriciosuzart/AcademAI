@@ -1,0 +1,20 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[PENDENTE] Nova reserva aguardando aprovação
+
+Olá, Carlos,
+
+Ana Souza solicitou reserva de Cortadora a Laser para 2026-12-07, das 10:00 às 11:30. Aguarda sua aprovação.
+
+- Solicitante: Ana Souza
+- Equipamento: Cortadora a Laser
+- Data: 07/12/2026 (segunda-feira)
+- Horário: 10:00 às 11:30
+- Justificativa: Corte das peças do protótipo do TCC.
+
+Analisar solicitação: http://localhost:5173/perfil
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Você recebeu esta mensagem porque possui cadastro no AcademAI.
+Acessar o AcademAI: http://localhost:5173/

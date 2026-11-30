@@ -19,7 +19,12 @@ import { fileURLToPath } from 'url';
 import multer from 'multer';
 import { executarConsultaEquipamentos, executarConsultaReservas, executarSolicitacaoReserva } from './acoes_chat.js';
 import { registrarAuditoria as gravarAuditoria, detalhe, ACOES } from './auditoria.js';
-import { notificar, enviarEmail, escaparHtml } from './notificacoes.js';
+import { notificar, enviarEmail, enviarEmailDetalhado, escaparHtml, detalhesDaReserva, verificarSmtp, verificarOpcoes, smtpDisponivel } from './notificacoes.js';
+import {
+    CONFIG_EMAIL, CONFIG_EMAIL_PADRAO, validarConfigEmail, gravarConfigEmail, remetenteEfetivo, urlDoSistema, resumoSmtp,
+    avisosDaConfig, erroDeEndereco, detectarServidor, contaMicrosoftPessoal, opcoesDoPainel,
+    removerContaDeEnvio, sincronizarComAdmin,
+} from './config-email.js';
 import { gravarReserva, horariosAlternativos, notificarAvaliadores, textoAlternativas } from './reservas.js';
 import { podeAvaliar, gravarEscopo } from './escopo.js';
 import {
@@ -110,7 +115,7 @@ console.log('✅ Prisma ORM conectado ao banco SQLite.');
 
 // --- NOTIFICAÇÕES (RF12/RF13) ---
 // Tela + e-mail opcional, no módulo notificacoes.js (o chat usa o mesmo caminho).
-const createNotification = (userId, type, message, relatedId = null) => notificar(prisma, userId, type, message, relatedId);
+const createNotification = (userId, type, message, relatedId = null, email = {}) => notificar(prisma, userId, type, message, relatedId, email);
 
 // Registro de auditoria (RF07, RF17, RNF17, RNF30) — módulo auditoria.js.
 // Nunca derruba a operação principal: falha ao logar vira aviso no console.
@@ -601,7 +606,14 @@ app.post('/api/reset-password', async (req, res) => {
             const enviado = await enviarEmail(
                 user.email,
                 'AcademAI - Recuperação de Senha',
-                `Sua senha temporária é: <strong>${escaparHtml(tempPassword)}</strong><br>Ela vale por 60 minutos. Ao fazer login, você será solicitado a criar uma nova senha.`
+                'Use a senha temporária abaixo para entrar no AcademAI.<br>Ela vale por 60 minutos. Ao fazer login, você será solicitado a criar uma nova senha.',
+                {
+                    variante: 'seguranca',
+                    titulo: 'Recuperação de senha',
+                    destaque: { rotulo: 'Sua senha temporária', valor: tempPassword },
+                    acao: { texto: 'Entrar no AcademAI', url: `${urlDoSistema()}/login` },
+                    observacao: 'Não foi você que pediu? Entre com a senha temporária e crie uma nova senha, ou procure o administrador do laboratório.',
+                }
             );
             if (enviado) {
                 const hashedTemp = await bcrypt.hash(tempPassword, 12); // RNF03
@@ -692,7 +704,7 @@ app.put('/api/users/me', authMiddleware, async (req, res) => {
         if (!novoNome) return res.status(400).json({ error: "Informe o nome." });
         const novoEmail = typeof email === 'string' ? email.trim() : '';
         if (novoEmail !== existingUser.email) {
-            const erroEmail = validarEmailInstitucional(novoEmail);
+            const erroEmail = erroDeEmailParaPapel(novoEmail, existingUser.role);
             if (erroEmail) return res.status(400).json({ error: erroEmail });
         }
 
@@ -710,6 +722,7 @@ app.put('/api/users/me', authMiddleware, async (req, res) => {
                 ip: ipDaRequisicao(req),
             });
         }
+        await sincronizarContaDeEnvio(); // e-mail do admin = conta de envio
         res.json({ message: "Dados atualizados com sucesso!", user: semSegredos(updatedUser) });
     } catch (error) {
         if (error?.code === 'P2002') return res.status(400).json({ error: "Este e-mail já está cadastrado para outro usuário." });
@@ -740,7 +753,7 @@ app.put('/api/users/:id', authMiddleware, roleMiddleware(['ADMIN']), async (req,
             }
         }
         if (email !== undefined && email !== existingUser.email) {
-            const erroEmail = validarEmailInstitucional(email);
+            const erroEmail = erroDeEmailParaPapel(email, role || existingUser.role);
             if (erroEmail) return res.status(400).json({ error: erroEmail });
         }
 
@@ -765,6 +778,7 @@ app.put('/api/users/:id', authMiddleware, roleMiddleware(['ADMIN']), async (req,
                 ip: ipDaRequisicao(req),
             });
         }
+        await sincronizarContaDeEnvio(); // e-mail do admin = conta de envio
         res.json({ message: "Usuário atualizado com sucesso!", user: semSegredos(updatedUser) });
     } catch (error) {
         if (error?.code === 'P2002') return res.status(400).json({ error: "E-mail ou RA já cadastrados para outro usuário." });
@@ -847,6 +861,7 @@ app.post('/api/users/:id/anonimizar', authMiddleware, roleMiddleware(['ADMIN']),
             action: ACOES.USUARIO_ANONIMIZADO, actorUserId: req.userId, targetUserId: userId,
             detail: detalhe({ reservas_futuras_canceladas: canceladas.count }), ip: ipDaRequisicao(req),
         });
+        await sincronizarContaDeEnvio(); // admin anonimizado deixa de ser a conta de envio
         res.json({ message: `Dados pessoais removidos. ${canceladas.count} reserva(s) futura(s) cancelada(s); o histórico foi mantido sem identificação.` });
     } catch (error) {
         console.error("Erro ao anonimizar usuário:", error);
@@ -1354,13 +1369,20 @@ app.put('/api/appointments/:id/status', authMiddleware, roleMiddleware(['ADMIN',
         });
 
         // RF12 - Notificar o solicitante
+        // `detalhes` só monta o quadro do e-mail; o texto é o mesmo da notificação em tela.
+        const detalhesEmail = {
+            detalhes: detalhesDaReserva({
+                equipamento: appointment.equipment?.name, data: appointment.date, inicio: appointment.time,
+                fim: appointment.endTime, motivo: status === 'REJEITADA' ? motivoRejeicao : '',
+            }),
+        };
         if (status === 'APROVADA') {
             await createNotification(appointment.userId, 'RESERVA_APROVADA',
-                `Sua reserva de ${appointment.equipment?.name ?? 'equipamento'} para ${appointment.date} às ${appointment.time} foi aprovada!`, appointmentId);
+                `Sua reserva de ${appointment.equipment?.name ?? 'equipamento'} para ${appointment.date} às ${appointment.time} foi aprovada!`, appointmentId, detalhesEmail);
         } else if (status === 'REJEITADA') {
             const reason = motivoRejeicao ? ` Motivo: ${motivoRejeicao}` : '';
             await createNotification(appointment.userId, 'RESERVA_REJEITADA',
-                `Sua reserva de ${appointment.equipment?.name ?? 'equipamento'} para ${appointment.date} às ${appointment.time} foi rejeitada.${reason}`, appointmentId);
+                `Sua reserva de ${appointment.equipment?.name ?? 'equipamento'} para ${appointment.date} às ${appointment.time} foi rejeitada.${reason}`, appointmentId, detalhesEmail);
         }
 
         res.json({ message: `Reserva ${status.toLowerCase()}!`, appointment: updated });
@@ -1561,6 +1583,10 @@ app.put('/api/appointments/:id/cancel', authMiddleware, async (req, res) => {
             tipo: 'RESERVA_CANCELADA',
             mensagem: `${requester?.name || 'Usuário'} cancelou a reserva de ${equipamento?.name ?? 'equipamento'} para ${appointment.date} às ${appointment.time}.`,
             relatedId: appointmentId,
+            detalhes: detalhesDaReserva({
+                solicitante: requester?.name, equipamento: equipamento?.name, data: appointment.date,
+                inicio: appointment.time, fim: appointment.endTime,
+            }),
         });
 
         res.json({ message: "Reserva cancelada com sucesso!", appointment: updated });
@@ -2239,6 +2265,188 @@ app.put('/api/config/reservas', authMiddleware, roleMiddleware(['ADMIN']), async
     }
 });
 
+// --- E-MAIL DE ENVIO (o e-mail do administrador é a conta do sistema) ---
+// Os e-mails saem do e-mail cadastrado do administrador, que também recebe as
+// notificações de admin e o formulário de contato. No painel ele informa só a
+// senha de app desse e-mail; o servidor é descoberto sozinho. A senha é
+// gravada cifrada e nunca volta nesta API.
+
+/**
+ * Validação do e-mail ao alterar um usuário. Administrador pode usar qualquer
+ * e-mail real (é a conta que envia e recebe os e-mails do sistema); os demais
+ * perfis seguem o domínio institucional (RF01).
+ */
+function erroDeEmailParaPapel(email, papel) {
+    return papel === 'ADMIN' ? erroDeEndereco(email) : validarEmailInstitucional(email);
+}
+
+/** Mantém a conta de envio igual ao e-mail atual do admin dono dela. Nunca lança erro. */
+async function sincronizarContaDeEnvio() {
+    try {
+        if (!CONFIG_EMAIL.adminId) return;
+        const admin = await prisma.user.findUnique({ where: { id: CONFIG_EMAIL.adminId }, select: { id: true, email: true, role: true } });
+        const resultado = sincronizarComAdmin(admin);
+        if (resultado === 'trocada') console.log(`📧 O e-mail do administrador mudou: a conta de envio agora é ${CONFIG_EMAIL.conta} (falta a senha de app).`);
+        if (resultado === 'removida') console.log('📧 O administrador dono da conta de envio não existe mais como ADMIN: envio de e-mails desligado.');
+    } catch (e) {
+        console.error('⚠️ Falha ao sincronizar a conta de envio:', e.message);
+    }
+}
+
+async function estadoConfigEmail(adminId) {
+    const admin = await prisma.user.findUnique({ where: { id: adminId }, select: { id: true, name: true, email: true } });
+    const efetivo = remetenteEfetivo();
+    const { conta, remetenteNome, servidor, porta, seguranca, urlSistema } = CONFIG_EMAIL;
+    const contaEhSua = CONFIG_EMAIL.adminId === admin.id;
+    // Conta de outro admin, ou cadastrada antes desta versão (sem dono): o painel avisa.
+    const dono = contaEhSua || !CONFIG_EMAIL.conta
+        ? null
+        : CONFIG_EMAIL.adminId
+            ? await prisma.user.findUnique({ where: { id: CONFIG_EMAIL.adminId }, select: { name: true, email: true } })
+            : { name: 'cadastrada antes desta atualização', email: CONFIG_EMAIL.conta };
+    // Sugestão de servidor para o e-mail deste admin (domínio conhecido ou MX).
+    const sugestao = contaMicrosoftPessoal(admin.email) || erroDeEndereco(admin.email) ? null : await detectarServidor(admin.email);
+    const avisos = avisosDaConfig();
+    if (erroDeEndereco(admin.email)) {
+        avisos.unshift('Seu e-mail de administrador não é um endereço válido para envio. Troque-o em "Dados pessoais".');
+    } else if (contaMicrosoftPessoal(admin.email)) {
+        avisos.unshift('Seu e-mail de administrador é Outlook/Hotmail pessoal, e a Microsoft não aceita senha para envio de e-mails nesse tipo de conta. Troque-o em "Dados pessoais" por um Gmail ou pelo e-mail institucional.');
+    } else if (admin.email.toLowerCase().endsWith('@academai.com')) {
+        avisos.unshift('Seu e-mail de administrador ainda é o fictício do cadastro inicial (@academai.com). Troque-o por um e-mail real em "Dados pessoais" e volte aqui.');
+    }
+    return {
+        admin: { id: admin.id, nome: admin.name, email: admin.email },
+        contaEhSua,
+        dono: dono ? { nome: dono.name, email: dono.email } : null,
+        config: { conta, remetenteNome, servidor, porta, seguranca, urlSistema },
+        senhaDefinida: Boolean(CONFIG_EMAIL.senhaCifrada),
+        padrao: { remetenteNome: CONFIG_EMAIL_PADRAO.remetenteNome },
+        efetivo: { nome: efetivo.nome, endereco: efetivo.endereco, origem: efetivo.origem, urlSistema: urlDoSistema() },
+        smtp: { ...resumoSmtp(), ativo: smtpDisponivel() },
+        sugestao,
+        avisos,
+    };
+}
+
+app.get('/api/config/email', authMiddleware, roleMiddleware(['ADMIN']), async (req, res) => {
+    try {
+        await sincronizarContaDeEnvio();
+        res.json(await estadoConfigEmail(req.userId));
+    } catch (error) {
+        console.error('❌ Erro ao ler configuração de e-mail:', error.message);
+        res.status(500).json({ error: 'Erro ao carregar a configuração de e-mail.' });
+    }
+});
+
+// Salva a senha de app do e-mail do admin logado (e as opções) e conecta.
+app.put('/api/config/email', authMiddleware, roleMiddleware(['ADMIN']), async (req, res) => {
+    try {
+        const admin = await prisma.user.findUnique({ where: { id: req.userId }, select: { id: true, email: true } });
+        const { conta: _ignorada, ...corpo } = req.body ?? {};
+        if (_ignorada !== undefined && String(_ignorada).trim().toLowerCase() !== admin.email.toLowerCase()) {
+            return res.status(400).json({ error: 'A conta de envio é sempre o seu e-mail de administrador. Para usar outro, troque-o em "Dados pessoais".' });
+        }
+        const antes = { ...CONFIG_EMAIL };
+        const v = validarConfigEmail({ ...corpo, conta: admin.email });
+        if (!v.ok) return res.status(400).json({ error: v.erro.replace('E-mail de envio:', 'Seu e-mail de administrador:') });
+        const config = { ...v.config, adminId: admin.id };
+
+        // Sem servidor: descobre sozinho pelo e-mail.
+        if (!config.servidor) {
+            const achado = await detectarServidor(config.conta);
+            if (achado) Object.assign(config, { servidor: achado.servidor, porta: achado.porta, seguranca: achado.seguranca });
+        }
+
+        // Conta completa e algo mudou: testa conexão e login antes de salvar.
+        let aviso = null;
+        let conectou = false;
+        const opcoes = opcoesDoPainel(config);
+        if (opcoes && !config.verificadoEm) {
+            const teste = await verificarOpcoes(opcoes);
+            if (teste.ok) {
+                config.verificadoEm = new Date().toISOString();
+                conectou = true;
+            } else if (['EAUTH', 'EENVELOPE'].includes(teste.codigo)) {
+                return res.status(400).json({ error: `Não salvei: ${teste.erro}` });
+            } else {
+                aviso = `${teste.erro} A configuração foi salva e será usada quando houver conexão.`;
+            }
+        }
+
+        gravarConfigEmail(config);
+        const mudou = Object.keys(config).filter((k) => k !== 'verificadoEm' && config[k] !== antes[k]);
+        await registrarAuditoria({
+            action: ACOES.EMAIL_CONFIG_ALTERADA, actorUserId: req.userId,
+            detail: detalhe(Object.fromEntries(mudou.map((k) => [k, k === 'senhaCifrada' ? (config[k] ? 'alterada' : 'removida') : `${antes[k] || '—'}→${config[k] || '—'}`]))) || 'sem alterações',
+            ip: ipDaRequisicao(req),
+        });
+        const message = conectou
+            ? `Conectado! Os e-mails do sistema agora saem de ${config.conta}.`
+            : config.senhaCifrada ? 'Configuração salva.' : `Configuração salva, mas falta a senha de app de ${config.conta}.`;
+        res.json({ message, aviso, ...(await estadoConfigEmail(req.userId)) });
+    } catch (error) {
+        console.error('❌ Erro ao salvar configuração de e-mail:', error.message);
+        res.status(500).json({ error: 'Erro ao salvar a configuração de e-mail.' });
+    }
+});
+
+// Desliga o envio (apaga a senha guardada). Os e-mails voltam a ficar só no console.
+app.delete('/api/config/email/conta', authMiddleware, roleMiddleware(['ADMIN']), async (req, res) => {
+    try {
+        const antes = CONFIG_EMAIL.conta;
+        removerContaDeEnvio();
+        await registrarAuditoria({
+            action: ACOES.EMAIL_CONFIG_ALTERADA, actorUserId: req.userId,
+            detail: detalhe({ conta: `${antes || '—'}→—`, senhaCifrada: 'removida' }), ip: ipDaRequisicao(req),
+        });
+        res.json({ message: 'Envio de e-mails desligado e senha apagada.', ...(await estadoConfigEmail(req.userId)) });
+    } catch (error) {
+        console.error('❌ Erro ao remover a conta de envio:', error.message);
+        res.status(500).json({ error: 'Erro ao remover a conta de envio.' });
+    }
+});
+
+// Envia um e-mail de teste para o endereço informado pelo admin (nunca para
+// destinatários automáticos), com o remetente e o layout atuais.
+app.post('/api/config/email/teste', authMiddleware, roleMiddleware(['ADMIN']), async (req, res) => {
+    try {
+        // Sem destinatário informado, o teste vai para o próprio admin.
+        let para = typeof req.body?.para === 'string' ? req.body.para.trim() : '';
+        if (!para) para = (await prisma.user.findUnique({ where: { id: req.userId }, select: { email: true } }))?.email || '';
+        const erro = erroDeEndereco(para);
+        if (erro) return res.status(400).json({ error: `Destinatário do teste: ${erro}` });
+        if (!smtpDisponivel()) {
+            return res.status(503).json({ error: 'Envio de e-mails desligado: informe a senha de app do seu e-mail de administrador acima. Até lá, os e-mails ficam apenas no console do servidor.' });
+        }
+        const conexao = await verificarSmtp();
+        const envio = conexao.ok
+            ? await enviarEmailDetalhado(para, 'AcademAI - E-mail de teste',
+                'Este é um e-mail de teste enviado pelo painel do administrador. Se você o recebeu, o envio de e-mails do AcademAI está funcionando com o remetente abaixo.',
+                {
+                    variante: 'info',
+                    titulo: 'E-mail de teste',
+                    detalhes: [
+                        { rotulo: 'Remetente', valor: `${remetenteEfetivo().nome} <${remetenteEfetivo().endereco}>` },
+                        { rotulo: 'Servidor SMTP', valor: resumoSmtp().servidor },
+                        { rotulo: 'Enviado em', valor: new Date().toLocaleString('pt-BR') },
+                    ],
+                    acao: { texto: 'Acessar o AcademAI', url: urlDoSistema() },
+                    motivoRodape: 'Você recebeu esta mensagem porque um administrador do AcademAI pediu um e-mail de teste para este endereço.',
+                })
+            : conexao;
+        await registrarAuditoria({
+            action: ACOES.EMAIL_TESTE, actorUserId: req.userId,
+            detail: detalhe({ para, remetente: remetenteEfetivo().endereco, resultado: envio.ok ? 'enviado' : (envio.codigo || envio.motivo) }),
+            ip: ipDaRequisicao(req),
+        });
+        if (!envio.ok) return res.status(502).json({ error: envio.erro || 'Falha ao enviar o e-mail de teste.' });
+        res.json({ message: `E-mail de teste enviado para ${para}. Confira a caixa de entrada (e o spam).` });
+    } catch (error) {
+        console.error('❌ Erro no e-mail de teste:', error.message);
+        res.status(500).json({ error: 'Erro interno ao enviar o e-mail de teste.' });
+    }
+});
+
 // --- LOGS E RELATÓRIOS (RF30) ---
 // O painel admin ja tinha visao geral, pendencias, calendario, usuarios,
 // equipamentos e documentos; faltava o "acesso a logs e relatorios basicos".
@@ -2278,7 +2486,8 @@ app.post('/api/contact', async (req, res) => {
             return res.status(400).json({ error: 'Preencha todos os campos do formulário.' });
         }
 
-        const destino = process.env.CONTACT_EMAIL || process.env.SMTP_USER;
+        // Destino: CONTACT_EMAIL (opcional) → e-mail do admin (conta de envio) → SMTP_USER antigo.
+        const destino = process.env.CONTACT_EMAIL || CONFIG_EMAIL.conta || process.env.SMTP_USER;
         if (!destino) {
             return res.status(503).json({ error: 'E-mail de destino não configurado no servidor.' });
         }
@@ -2299,10 +2508,20 @@ app.post('/api/contact', async (req, res) => {
             <p><strong>Mensagem:</strong><br>${escaparHtml(mensagem.trim()).replace(/\n/g, '<br>')}</p>
         `;
 
+        const emailResposta = email.trim();
         const enviado = await enviarEmail(
             destino,
             `[AcademAI Contato] ${assuntoLegivel} - ${nome.trim()}`,
-            corpoHtml
+            corpoHtml,
+            {
+                variante: 'info',
+                titulo: 'Nova mensagem de contato',
+                acao: erroDeEndereco(emailResposta) ? undefined : {
+                    texto: `Responder a ${nome.trim()}`.slice(0, 60),
+                    url: `mailto:${encodeURIComponent(emailResposta)}?subject=${encodeURIComponent(`Re: ${assuntoLegivel}`)}`,
+                },
+                motivoRodape: 'Mensagem enviada pelo formulário de contato do AcademAI.',
+            }
         );
 
         if (!enviado) {
@@ -2356,6 +2575,7 @@ app.get('/api/reports/summary', authMiddleware, roleMiddleware(['ADMIN']), async
 
 app.listen(PORT, async () => {
     console.log(`🔥 Servidor AcademAI: http://localhost:${PORT}`);
+    await sincronizarContaDeEnvio(); // o e-mail do admin pode ter mudado com o servidor parado
     const concluidas = await concluirReservasVencidas(); // RF09 — regulariza ao subir
     if (concluidas) console.log(`✅ RF09: ${concluidas} reserva(s) vencida(s) marcada(s) como CONCLUIDA.`);
 });

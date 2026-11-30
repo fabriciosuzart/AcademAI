@@ -6,10 +6,12 @@ Durante o desenvolvimento, configuramos um script de "Seed" (semeadura) do Prism
 
 | Nome | E-mail de Login | Perfil (Role) | Permissões |
 | :--- | :--- | :--- | :--- |
-| **Administrador Geral** | `admin@academai.com` | `ADMIN` | Acesso total ao Painel Admin. Pode cadastrar equipamentos, treinar a IA e aprovar/rejeitar reservas. |
+| **Administrador Geral** | `tcc2026eng@gmail.com` | `ADMIN` | Acesso total ao Painel Admin. Pode cadastrar equipamentos, treinar a IA e aprovar/rejeitar reservas. |
 | **Professor Responsável** | `prof@academai.com` | `PROFESSOR` | Acesso parcial ao Painel Admin. Pode visualizar as pendências e aprovar/rejeitar reservas de equipamentos. |
 | **Aluno 1** | `aluno1@academai.com` | `ALUNO` | Usuário padrão. Pode navegar, conversar com a IA, solicitar reservas (com justificativa) e acompanhar seu Histórico. |
 | **Aluno 2** | `aluno2@academai.com` | `ALUNO` | Usuário padrão. Conta extra para testar múltiplos agendamentos concorrentes. |
+
+> O e-mail do **Administrador Geral** é real: ele é a conta que envia e recebe os e-mails do sistema (Perfil → Configurações → E-mail de envio, onde se informa a senha de app dele). Bancos antigos com `admin@academai.com` são corrigidos ao rodar o seed. Troque a senha `senha123` desse admin no computador usado na apresentação.
 
 ---
 

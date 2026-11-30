@@ -1,0 +1,19 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[CANCELADA] Reserva cancelada
+
+Olá, Carlos,
+
+Ana Souza cancelou a reserva de Cortadora a Laser para 2026-12-07 às 10:00.
+
+- Solicitante: Ana Souza
+- Equipamento: Cortadora a Laser
+- Data: 07/12/2026 (segunda-feira)
+- Horário: 10:00 às 11:30
+
+Abrir o painel: http://localhost:5173/perfil
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Você recebeu esta mensagem porque possui cadastro no AcademAI.
+Acessar o AcademAI: http://localhost:5173/

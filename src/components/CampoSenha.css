@@ -1,0 +1,48 @@
+/* Campo de senha com o olho de mostrar/ocultar (CampoSenha.tsx). */
+.campo-senha {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* Espaço para o olho à direita. A margem de baixo, quando a tela usa,
+   fica no invólucro (senão o olho sai do centro do campo). */
+.campo-senha > .campo-senha-input {
+  width: 100%;
+  padding-right: 46px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* O Edge desenha um olho próprio em campos de senha: esconde para não ficar duplicado. */
+.campo-senha > .campo-senha-input::-ms-reveal,
+.campo-senha > .campo-senha-input::-ms-clear {
+  display: none;
+}
+
+.campo-senha-olho {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.campo-senha-olho:hover {
+  color: var(--accent);
+}
+
+.campo-senha-olho:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

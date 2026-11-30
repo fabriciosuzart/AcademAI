@@ -1,0 +1,16 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[AVISO] E-mail de teste
+
+Este é um e-mail de teste enviado pelo painel do administrador. Se você o recebeu, o envio de e-mails do AcademAI está funcionando com o remetente abaixo.
+
+- Remetente: AcademAI <laboratorio@exemplo.edu.br>
+- Servidor SMTP: smtp.exemplo.edu.br
+- Enviado em: 29/11/2026, 22:40:00
+
+Acessar o AcademAI: http://localhost:5173/
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Você recebeu esta mensagem porque um administrador do AcademAI pediu um e-mail de teste para este endereço.
+Acessar o AcademAI: http://localhost:5173/

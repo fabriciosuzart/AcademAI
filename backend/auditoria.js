@@ -28,6 +28,8 @@ export const ACOES = {
     EQUIPAMENTO_ALTERADO: 'EQUIPAMENTO_ALTERADO',
     EQUIPAMENTO_EXCLUIDO: 'EQUIPAMENTO_EXCLUIDO',
     REGRAS_ALTERADAS: 'REGRAS_ALTERADAS',
+    EMAIL_CONFIG_ALTERADA: 'EMAIL_CONFIG_ALTERADA',
+    EMAIL_TESTE: 'EMAIL_TESTE',
 };
 
 /** Monta o texto do detalhe a partir de pares chave=valor, ignorando vazios. */

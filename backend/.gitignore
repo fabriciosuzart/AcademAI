@@ -23,4 +23,7 @@ node_modules
 # Regras de reserva alteradas pelo administrador (RF08) e metadados do acervo (RN11/RN12)
 regras-reservas.json
 acervo.json
+# Conta de envio dos e-mails cadastrada pelo administrador (senha cifrada) e a chave da cifra
+config-email.json
+.email-key
 

@@ -1,0 +1,19 @@
+AcademAI — Sistema de Reservas do Laboratório
+================================================
+[REJEITADA] Reserva rejeitada
+
+Olá, Ana,
+
+Sua reserva de Cortadora a Laser para 2026-12-07 às 10:00 foi rejeitada. Motivo: Equipamento reservado para aula prática.
+
+- Equipamento: Cortadora a Laser
+- Data: 07/12/2026 (segunda-feira)
+- Horário: 10:00 às 11:30
+- Motivo da rejeição: Equipamento reservado para aula prática.
+
+Ver minhas reservas: http://localhost:5173/perfil
+
+--
+AcademAI · Mensagem automática — por favor, não responda a este e-mail.
+Você recebeu esta mensagem porque possui cadastro no AcademAI.
+Acessar o AcademAI: http://localhost:5173/
