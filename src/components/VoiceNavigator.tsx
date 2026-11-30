@@ -505,64 +505,66 @@ const VoiceNavigator: React.FC = () => {
         const isLoginContext = locationRef.current === '/login' ||
             !!document.getElementById('login-email');
 
-        // ── Login: preenchimento de campos ──────────────────
-        if (isLoginContext) {
-            if (lower.includes('email') || lower.includes('e-mail') || lower.includes('correio')) {
-                mostrarStatus(Mic, 'Preparando para ouvir e-mail...');
-                listenWithNativeSpeech(
-                    (emailText) => {
-                        if (emailText) {
-                            mostrarStatus(Mail, `E-mail: "${emailText}"`);
-                            window.dispatchEvent(new CustomEvent('voice-fill-field', {
-                                detail: {
-                                    field: 'email',
-                                    text: emailText.trim(),
-                                    onFormatted: (formatted: string) => {
-                                        speak(`E-mail ok: ${formatted}. Diga senha ou entrar.`, () => {
-                                            reiniciarTentativas();
-                                            setTimeout(() => startRecordingRef.current(), 350);
-                                        });
-                                    }
+                // ── Login: preenchimento de campos ──────────────────
+                if (isLoginContext) {
+                    const emailKeywords = ['email', 'e-mail', 'correio', 'em meio', 'no meio', 'o meio', 'mail', 'meu meio'];
+                    if (emailKeywords.some(kw => lower.includes(kw))) {
+                        mostrarStatus(Mic, 'Preparando para ouvir e-mail...');
+                        listenWithNativeSpeech(
+                            (emailText) => {
+                                if (emailText) {
+                                    mostrarStatus(Mail, `E-mail: "${emailText}"`);
+                                    window.dispatchEvent(new CustomEvent('voice-fill-field', {
+                                        detail: {
+                                            field: 'email',
+                                            text: emailText.trim(),
+                                            onFormatted: (formatted: string) => {
+                                                speak(`E-mail ok: ${formatted}. Diga senha ou entrar.`, () => {
+                                                    reiniciarTentativas();
+                                                    setTimeout(() => startRecordingRef.current(), 350);
+                                                });
+                                            }
+                                        }
+                                    }));
+                                    clearStatus(5000);
+                                } else {
+                                    speak('Não entendi.', () => reescutar(300));
                                 }
-                            }));
-                            clearStatus(5000);
-                        } else {
-                            speak('Não entendi.', () => reescutar(300));
-                        }
-                    },
-                    'Diga seu e-mail...',
-                    'Diga seu e-mail agora.',
-                );
-                return;
-            }
-            if (lower.includes('senha') || lower.includes('password') || lower.includes('codigo')) {
-                mostrarStatus(Mic, 'Preparando para ouvir senha...');
-                listenWithNativeSpeech(
-                    (senhaText) => {
-                        if (senhaText) {
-                            mostrarStatus(Lock, 'Senha capturada');
-                            window.dispatchEvent(new CustomEvent('voice-fill-field', {
-                                detail: {
-                                    field: 'password',
-                                    text: senhaText.trim(),
-                                    onFormatted: () => {
-                                        speak('Senha ok. Diga entrar para fazer login.', () => {
-                                            reiniciarTentativas();
-                                            setTimeout(() => startRecordingRef.current(), 350);
-                                        });
-                                    }
+                            },
+                            'Diga seu e-mail...',
+                            'Diga seu e-mail agora.',
+                        );
+                        return;
+                    }
+                    const senhaKeywords = ['senha', 'password', 'codigo', 'sendo', 'tenha', 'venha', 'sem', 'cera'];
+                    if (senhaKeywords.some(kw => lower.includes(kw))) {
+                        mostrarStatus(Mic, 'Preparando para ouvir senha...');
+                        listenWithNativeSpeech(
+                            (senhaText) => {
+                                if (senhaText) {
+                                    mostrarStatus(Lock, 'Senha capturada');
+                                    window.dispatchEvent(new CustomEvent('voice-fill-field', {
+                                        detail: {
+                                            field: 'password',
+                                            text: senhaText.trim(),
+                                            onFormatted: () => {
+                                                speak('Senha ok. Diga entrar para fazer login.', () => {
+                                                    reiniciarTentativas();
+                                                    setTimeout(() => startRecordingRef.current(), 350);
+                                                });
+                                            }
+                                        }
+                                    }));
+                                    clearStatus(4000);
+                                } else {
+                                    speak('Não entendi.', () => reescutar(300));
                                 }
-                            }));
-                            clearStatus(4000);
-                        } else {
-                            speak('Não entendi.', () => reescutar(300));
-                        }
-                    },
-                    'Diga sua senha...',
-                    'Diga sua senha agora.',
-                );
-                return;
-            }
+                            },
+                            'Diga sua senha...',
+                            'Diga sua senha agora.',
+                        );
+                        return;
+                    }        
             if (lower.includes('entrar') || lower.includes('enviar') ||
                 (lower.includes('login') && lower.length < 12)) {
                 speak('Enviando login.');

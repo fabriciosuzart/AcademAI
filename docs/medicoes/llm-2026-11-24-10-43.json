@@ -1,0 +1,144 @@
+{
+  "ambiente": {
+    "cpu": "Apple M1",
+    "nucleos_logicos": 8,
+    "ram_total_gb": 8,
+    "sistema": "Darwin 27.0.0 (arm64)",
+    "node": "v25.6.0",
+    "docling": "2.91.0",
+    "ollama": "0.40.17",
+    "data": "2026-11-24T10:43:25.521Z"
+  },
+  "configuracao": {
+    "commit": "9caf5d8",
+    "modelos": [
+      "llama3.2"
+    ],
+    "repeticoes": 1,
+    "perguntas": 6,
+    "num_predict": 200,
+    "temperatura": 0,
+    "num_ctx": "padrão do Ollama",
+    "contexto_simulado_caracteres": 4000
+  },
+  "resumo": [
+    {
+      "modelo": "llama3.2",
+      "parametros": "3.2B",
+      "quantizacao": "Q4_K_M",
+      "id": "a80c4f17acd5",
+      "tamanho_gb": 1.88,
+      "carga_a_frio_s": 3.62,
+      "tokens_por_s_mediana": 25.85,
+      "tokens_por_s_media": 25.76,
+      "tokens_por_s_minimo": 24.34,
+      "prompt_tokens_por_s_mediana": 9269.6,
+      "primeiro_token_mediana_s": 0.14,
+      "total_mediana_s": 1.46,
+      "tokens_prompt_medio": 1119,
+      "ram_modelo_mb": 0,
+      "vram_modelo_mb": 2442,
+      "chamadas": 6
+    }
+  ],
+  "chamadas": [
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 39,
+      "tokens_por_s": 25.99,
+      "prompt_tokens_por_s": 22305.4,
+      "primeiro_token_s": 0.13,
+      "total_s": 1.63
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 39,
+      "tokens_por_s": 26.11,
+      "prompt_tokens_por_s": 8911.3,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.63
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 45,
+      "tokens_por_s": 25.7,
+      "prompt_tokens_por_s": 9308.7,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.89
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 11,
+      "tokens_por_s": 27.51,
+      "prompt_tokens_por_s": 9230.4,
+      "primeiro_token_s": 0.13,
+      "total_s": 0.53
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 29,
+      "tokens_por_s": 24.92,
+      "prompt_tokens_por_s": 9970.5,
+      "primeiro_token_s": 0.13,
+      "total_s": 1.29
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 10,
+      "tokens_por_s": 24.34,
+      "prompt_tokens_por_s": 8200.3,
+      "primeiro_token_s": 0.15,
+      "total_s": 0.57
+    }
+  ],
+  "respostas": [
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Qual é a tolerância de atraso de uma reserva?",
+      "resposta": "A tolerância de atraso de uma reserva é de 10 minutos. Após esse período, o horário é disponibilizado para outros usuários presentes no laboratório."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Quais equipamentos exigem treinamento?",
+      "resposta": "Os equipamentos que exigem treinamento são: Impressora 3D Finder, Impressora 3D Bambu LAB, Cortadora a Laser e Prototipadora."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Posso entrar no laboratório de bermuda?",
+      "resposta": "Não, você não pode entrar no laboratório com bermuda. A regra de vestimenta proíbe a entrada com bermuda, chinelos, saias, vestidos ou regatas."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Quantas máquinas o laboratório tem?",
+      "resposta": "O laboratório tem 17 máquinas."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Como faço para cancelar uma reserva?",
+      "resposta": "Para cancelar uma reserva, você pode fazê-lo diretamente pelo sistema, enquanto a reserva estiver pendente ou aprovada."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Qual é o horário disponível para reservas?",
+      "resposta": "Não encontrou a informação no contexto."
+    }
+  ]
+}
