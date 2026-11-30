@@ -10,6 +10,7 @@ import { setAccessToken } from '../../api/session';
 import { useAuth } from '../../context/useAuth';
 import type { RespostaLogin } from '../../types/api';
 import { erroDeSenha } from '../../utils/senha';
+import { formatarEmailFalado } from '../../utils/emailFalado';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -28,79 +29,6 @@ const Login: React.FC = () => {
 
   // Removido: speak() local para evitar conflitos de TTS com o VoiceNavigator
 
-  // Formata e-mail ditado
-  const formatSpokenEmail = (text: string): string => {
-    let result = text.toLowerCase().trim();
-    console.log('Texto bruto do Whisper:', result);
-
-    result = result.replace(/\b(arouba|aroba|arroba|a rouba|a roba|at sign)\b/gi, ' @ ');
-    result = result.replace(/\b(ponto|pontos|dot)\b/gi, ' . ');
-    result = result.replace(/\b(hífen|hifen|traço|traco|dash)\b/gi, ' - ');
-    result = result.replace(/\b(underline|underscore)\b/gi, ' _ ');
-
-    result = result.replace(/alunaos/gi, 'alunos');
-    result = result.replace(/alunaus/gi, 'alunos');
-    result = result.replace(/unissanta/gi, 'unisanta');
-    result = result.replace(/uni santa/gi, 'unisanta');
-    result = result.replace(/pontosde/gi, '. ');
-    result = result.replace(/pontosd/gi, '. ');
-    result = result.replace(/pontob/gi, '.b');
-    result = result.replace(/pontou/gi, '.u');
-
-    const letterMap: Record<string, string> = {
-      'jota': 'j', 'agá': 'h', 'aga': 'h', 'erre': 'r', 'esse': 's', 'efe': 'f',
-      'gê': 'g', 'ge': 'g', 'guê': 'g',
-      'cê': 'c', 'ce': 'c', 'cé': 'c',
-      'bê': 'b', 'be': 'b', 'bé': 'b',
-      'dê': 'd', 'de': 'd', 'dé': 'd',
-      'pê': 'p', 'pe': 'p', 'pé': 'p',
-      'tê': 't', 'te': 't', 'té': 't',
-      'vê': 'v', 've': 'v', 'vé': 'v',
-      'zê': 'z', 'ze': 'z', 'zé': 'z',
-      'éle': 'l', 'ele': 'l', 'eme': 'm', 'ene': 'n',
-      'quê': 'q', 'que': 'q', 'xis': 'x',
-      'ípsilon': 'y', 'ipsilon': 'y',
-      'dáblio': 'w', 'dablio': 'w', 'dábliu': 'w', 'dabliu': 'w',
-      'ká': 'k', 'ka': 'k', 'cá': 'k',
-      'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u',
-      'jay': 'j', 'aitch': 'h',
-      'zero': '0', 'um': '1', 'uma': '1', 'dois': '2', 'duas': '2',
-      'três': '3', 'tres': '3', 'quatro': '4', 'cinco': '5',
-      'seis': '6', 'meia': '6', 'sete': '7', 'oito': '8', 'nove': '9',
-    };
-
-    const words = result.split(/\s+/);
-    const processed = words.map(word => {
-      const clean = word.replace(/[,;!?'"]/g, '');
-      if (letterMap[clean]) return letterMap[clean];
-      if (clean.length === 1) return clean;
-      return clean;
-    });
-
-    let emailResult = processed.join('');
-    emailResult = emailResult.replace(/(\d)\.(\d)/g, '$1$2');
-    emailResult = emailResult.replace(/(\d)\.(\d)/g, '$1$2');
-    emailResult = emailResult.replace(/\.{2,}/g, '.');
-    emailResult = emailResult.replace(/^\./, '');
-    emailResult = emailResult.replace(/\.@/, '@');
-    emailResult = emailResult.replace(/\s+/g, '');
-
-    const knownDomains = ['alunos.unisanta.br', 'unisanta.br'];
-    if (emailResult.includes('@')) {
-      const [user, domain] = emailResult.split('@');
-      let bestDomain = domain;
-      for (const known of knownDomains) {
-        const similarity = known.split('').filter(c => domain.includes(c)).length / known.length;
-        if (similarity > 0.6) { bestDomain = known; break; }
-      }
-      const cleanUser = user.replace(/([a-z])\1+/g, '$1');
-      emailResult = cleanUser + '@' + bestDomain;
-    }
-
-    console.log('E-mail formatado:', emailResult);
-    return emailResult;
-  };
-
   // === ESCUTA EVENTOS DO VoiceNavigator (tecla M) ===
   useEffect(() => {
     const handleVoiceFill = (e: Event) => {
@@ -108,7 +36,10 @@ const Login: React.FC = () => {
       const { field, text, onFormatted } = detail;
 
       if (field === 'email') {
-        const formatted = formatSpokenEmail(text);
+        // E-mail ditado → endereço (regras e testes em utils/emailFalado.ts)
+        const formatted = formatarEmailFalado(text);
+        console.log('Texto bruto do Whisper:', text);
+        console.log('E-mail formatado:', formatted);
         setEmail(formatted);
         setVoiceStatus(`E-mail: ${formatted}`);
         if (onFormatted) onFormatted(formatted);

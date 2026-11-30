@@ -10,53 +10,12 @@ import './VoiceNavigator.css';
 import { useWhisper } from '../useWhisper';
 import type { Notificacao } from '../types/api';
 import { escolherVoz } from '../utils/voz';
+import { fuzzyIncludes } from '../utils/comandosVoz';
 
-// =====================================================
-// Levenshtein distance — fuzzy matching leve
-// Aceita comandos com até 2 erros de digitação/pronúncia
-// =====================================================
-function levenshtein(a: string, b: string): number {
-    const m = a.length, n = b.length;
-    const dp: number[][] = Array.from({ length: m + 1 }, (_, i) =>
-        Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
-    );
-    for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-            dp[i][j] = a[i - 1] === b[j - 1]
-                ? dp[i - 1][j - 1]
-                : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-        }
-    }
-    return dp[m][n];
-}
+// Casamento de comandos (Levenshtein + palavra inteira para as curtas): utils/comandosVoz.ts.
 
-function fuzzyIncludes(text: string, keyword: string): boolean {
-    // 1. Verificação exata (para garantir que frases completas funcionem rápido)
-    if (text.includes(keyword)) {
-        // Evitar que "contato" seja pego pela palavra-chave "conta"
-        if (keyword === 'conta' && text.includes('contato')) return false;
-        return true;
-    }
-
-    if (keyword.length <= 4) return false; // Palavras muito curtas exigem match exato
-
-    // 2. Tokenização: separa em palavras e avalia n-grams baseados no tamanho da keyword
-    const textWords = text.split(/\s+/);
-    const keyWordsCount = keyword.split(/\s+/).length;
-
-    // Define o threshold proporcional ao tamanho da keyword (max 2)
-    const threshold = keyword.length <= 5 ? 1 : 2;
-
-    // Tenta casar n-grams (grupos de palavras do mesmo tamanho da keyword)
-    for (let i = 0; i <= textWords.length - keyWordsCount; i++) {
-        const slice = textWords.slice(i, i + keyWordsCount).join(' ');
-        if (levenshtein(slice, keyword) <= threshold) {
-            return true;
-        }
-    }
-
-    return false;
-}
+/** Ao ditar e-mail ou senha a gravação vai até 8 s; comandos seguem com 5 s. */
+const DURACAO_DITADO_MS = 8000;
 
 // =====================================================
 // Rotas com keywords para navegação por voz
@@ -210,11 +169,13 @@ const VoiceNavigator: React.FC = () => {
     const { startRecording: startWhisper, stopRecording: stopWhisper, erro: erroWhisper } = useWhisper((text) => {
         setIsListening(false);
         isListeningRef.current = false;
-        if (activeCallbackRef.current) {
-            // DEPOIS: Remove o 1.0 e passa undefined, pois o Whisper não expõe confidence
-            activeCallbackRef.current(text, undefined);
-            activeCallbackRef.current = null;
-        }
+        // Zera ANTES de chamar: o callback pode registrar o próximo (ao ouvir "e-mail",
+        // ele passa a esperar o endereço). Zerar depois apagava esse registro, e o
+        // e-mail e a senha ditados eram transcritos e descartados.
+        // O Whisper não expõe confiança: vai undefined.
+        const callback = activeCallbackRef.current;
+        activeCallbackRef.current = null;
+        callback?.(text, undefined);
     });
     // O status carrega icone + texto. Antes o icone era um emoji embutido na
     // propria string, o que impedia troca-lo por SVG sem mudar o formato.
@@ -385,7 +346,8 @@ const VoiceNavigator: React.FC = () => {
     const listenWithNativeSpeech = useCallback((
         onResult: (text: string, confidence?: number) => void,
         listeningStatus = 'Ouvindo (Whisper local)...',
-        onStartSpeak = ''
+        onStartSpeak = '',
+        duracaoMs?: number,
     ) => {
         activeCallbackRef.current = onResult;
 
@@ -398,7 +360,7 @@ const VoiceNavigator: React.FC = () => {
             // Mantém a compatibilidade com a tecla Esc do código atual sem alterar os atalhos
             recognitionRef.current = { abort: () => stopWhisper() };
 
-            startWhisper();
+            startWhisper(duracaoMs);
         };
 
         if (onStartSpeak) {
@@ -533,6 +495,7 @@ const VoiceNavigator: React.FC = () => {
                             },
                             'Diga seu e-mail...',
                             'Diga seu e-mail agora.',
+                            DURACAO_DITADO_MS,
                         );
                         return;
                     }
@@ -562,6 +525,7 @@ const VoiceNavigator: React.FC = () => {
                             },
                             'Diga sua senha...',
                             'Diga sua senha agora.',
+                            DURACAO_DITADO_MS,
                         );
                         return;
                     }        

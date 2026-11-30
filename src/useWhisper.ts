@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { convertBlobToFloat32 } from './audioUtils';
+import { pareceAlucinacao } from './utils/transcricao';
 
 // Transcrição local com o Whisper (whisper.worker.ts), sem enviar áudio para fora (RNF11).
 //
@@ -23,8 +24,22 @@ function obterWorker(): Worker {
     return worker;
 }
 
-/** Tempo máximo de uma gravação: encerra sozinha depois de 5 segundos. */
-const DURACAO_MAXIMA_MS = 5000;
+/**
+ * Tempo máximo padrão de uma gravação: encerra sozinha depois de 5 segundos.
+ * Quem precisa de mais tempo (ditar um e-mail) passa a duração em startRecording.
+ */
+const DURACAO_PADRAO_MS = 5000;
+
+/**
+ * Máquina em que a métrica foi medida, como o navegador a informa
+ * (ex.: "Win32 (12 núcleos)"). Antes era fixo: "Mac M1" em qualquer Mac e
+ * "Ryzen 5" em todo o resto.
+ */
+function descreverMaquina(): string {
+    const plataforma = navigator.platform || 'plataforma desconhecida';
+    const nucleos = navigator.hardwareConcurrency ? ` (${navigator.hardwareConcurrency} núcleos)` : '';
+    return `${plataforma}${nucleos}`;
+}
 
 /** Mensagem para o usuário a partir do erro do worker. */
 function mensagemDeErroDoModelo(detalhe: unknown): string {
@@ -58,11 +73,18 @@ export function useWhisper(onResult: (text: string) => void) {
 
             // Métrica em CSV para o TCC (tempo de transcrição)
             const latencyMs = Math.round(performance.now() - t0Ref.current);
-            const maquina = navigator.userAgent.includes('Mac') ? 'Mac M1' : 'Ryzen 5';
             console.log(`[CSV_METRICA] maquina,modelo,tempo_transcricao_ms,texto_transcrito`);
-            console.log(`[CSV_METRICA] ${maquina},Xenova/whisper-base,${latencyMs},"${msg.text}"`);
+            console.log(`[CSV_METRICA] ${descreverMaquina()},Xenova/whisper-base,${latencyMs},"${msg.text}"`);
 
-            onResultRef.current((msg.text ?? '').trim());
+            const texto = (msg.text ?? '').trim();
+            // Laço do Whisper ("que é que é que é..."): conta como "não entendi",
+            // em vez de virar comando ou mensagem no chat.
+            if (pareceAlucinacao(texto)) {
+                console.warn('Transcrição descartada (repetição do Whisper):', texto);
+                onResultRef.current('');
+                return;
+            }
+            onResultRef.current(texto);
         } else if (msg.status === 'error') {
             setIsProcessing(false);
             console.error('Whisper erro:', msg.data);
@@ -88,7 +110,10 @@ export function useWhisper(onResult: (text: string) => void) {
         }
     }, []);
 
-    const startRecording = useCallback(async () => {
+    // `duracaoMs` só vale se for número: o Assistente liga startRecording direto no
+    // onClick, e aí o primeiro argumento é o evento do clique.
+    const startRecording = useCallback(async (duracaoMs?: unknown) => {
+        const limiteMs = typeof duracaoMs === 'number' && duracaoMs > 0 ? duracaoMs : DURACAO_PADRAO_MS;
         setErro(null);
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -116,10 +141,10 @@ export function useWhisper(onResult: (text: string) => void) {
             mediaRecorderRef.current.start();
             setIsRecording(true);
 
-            // Regra de segurança: encerra automaticamente após DURACAO_MAXIMA_MS
+            // Regra de segurança: encerra automaticamente após o limite
             timeoutRef.current = window.setTimeout(() => {
                 stopRecording();
-            }, DURACAO_MAXIMA_MS);
+            }, limiteMs);
 
         } catch (err) {
             console.error("Erro ao acessar microfone", err);
