@@ -24,3 +24,5 @@ node_modules
 regras-reservas.json
 acervo.json
 
+.email-key
+config-email.json
