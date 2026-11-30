@@ -5,7 +5,7 @@ env.allowRemoteModels = false;
 env.allowLocalModels = true; 
 
 // Usa a URL absoluta do servidor para o Vite não tentar "empacotar" a pasta public
-env.localModelPath = self.location.origin + '/models/'; 
+env.localModelPath = '/models/';
 
 // Opções do ONNX Runtime: binários servidos de public/wasm e uma thread só.
 // O objeto `wasm` é do próprio runtime (somente leitura no tipo): ajusta os campos dele.
