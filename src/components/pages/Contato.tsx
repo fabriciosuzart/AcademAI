@@ -1,7 +1,32 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './Contato.css';
+import api from '../../api/axios';
+import { mensagemDeErro } from '../../utils/erros';
 
 const Contato: React.FC = () => {
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
+  const [assunto, setAssunto] = useState('');
+  const [mensagem, setMensagem] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEnviando(true);
+    try {
+      const { data } = await api.post('/contact', { nome, email, assunto, mensagem });
+      alert(data.message || 'Mensagem enviada com sucesso!');
+      setNome('');
+      setEmail('');
+      setAssunto('');
+      setMensagem('');
+    } catch (error) {
+      alert(mensagemDeErro(error, 'Erro ao enviar mensagem. Tente novamente.'));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   return (
     <div className="contato-container">
       <main className="contato-content">
@@ -11,20 +36,39 @@ const Contato: React.FC = () => {
           <br />Preencha o formulário abaixo e nossa equipe responderá em breve.
         </p>
 
-        <form className="contato-form">
+        <form className="contato-form" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="nome">Nome Completo</label>
-            <input type="text" id="nome" placeholder="Seu nome" required />
+            <input
+              type="text"
+              id="nome"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              placeholder="Seu nome"
+              required
+            />
           </div>
 
           <div>
             <label htmlFor="email">E-mail Institucional</label>
-            <input type="email" id="email" placeholder="nome@unisanta.br" required />
+            <input
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nome@unisanta.br"
+              required
+            />
           </div>
 
           <div>
             <label htmlFor="assunto">Assunto</label>
-            <select id="assunto" required>
+            <select
+              id="assunto"
+              value={assunto}
+              onChange={(e) => setAssunto(e.target.value)}
+              required
+            >
               <option value="" disabled>
                 Selecione um motivo...
               </option>
@@ -37,25 +81,20 @@ const Contato: React.FC = () => {
 
           <div>
             <label htmlFor="mensagem">Mensagem</label>
-            <textarea id="mensagem" placeholder="Descreva como podemos te ajudar..." required />
+            <textarea
+              id="mensagem"
+              value={mensagem}
+              onChange={(e) => setMensagem(e.target.value)}
+              placeholder="Descreva como podemos te ajudar..."
+              required
+            />
           </div>
 
-          <button type="submit">Enviar Mensagem</button>
+          <button type="submit" disabled={enviando}>
+            {enviando ? 'Enviando...' : 'Enviar Mensagem'}
+          </button>
         </form>
-
-{/*          <div className="contato-info">
-                <div className="info-box">
-                    <h3>Onde Estamos</h3>
-                    <p>Laboratório<br/>Universidade Santa Cecília (Unisanta)</p>
-                </div>
-                <div className="info-box">
-                    <h3>Horário</h3>
-                    <p>Segunda a Sexta<br/>08:00 às 21:00</p>
-                </div>
-            </div>
-*/}
-            
-        </main>
+      </main>
     </div>
   );
 };

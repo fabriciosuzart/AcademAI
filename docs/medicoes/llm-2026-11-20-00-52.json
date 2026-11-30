@@ -1,0 +1,1017 @@
+{
+  "ambiente": {
+    "cpu": "Apple M1",
+    "nucleos_logicos": 8,
+    "ram_total_gb": 8,
+    "sistema": "Darwin 27.0.0 (arm64)",
+    "node": "v25.6.0",
+    "docling": "2.91.0",
+    "ollama": "0.40.14",
+    "data": "2026-11-20T00:50:33.113Z"
+  },
+  "configuracao": {
+    "commit": "308677c",
+    "modelos": [
+      "llama3.2:1b",
+      "llama3.2",
+      "qwen2.5:3b",
+      "gemma2:2b"
+    ],
+    "repeticoes": 3,
+    "perguntas": 6,
+    "num_predict": 200,
+    "temperatura": 0,
+    "num_ctx": "padrão do Ollama",
+    "contexto_simulado_caracteres": 4000
+  },
+  "resumo": [
+    {
+      "modelo": "llama3.2:1b",
+      "parametros": "1.2B",
+      "quantizacao": "Q8_0",
+      "id": "baf6a787fdff",
+      "tamanho_gb": 1.23,
+      "carga_a_frio_s": 3.07,
+      "tokens_por_s_mediana": 52.14,
+      "tokens_por_s_media": 49.35,
+      "tokens_por_s_minimo": 42.07,
+      "prompt_tokens_por_s_mediana": 23969.9,
+      "primeiro_token_mediana_s": 0.06,
+      "total_mediana_s": 0.17,
+      "tokens_prompt_medio": 1119,
+      "ram_modelo_mb": 0,
+      "vram_modelo_mb": 1448,
+      "chamadas": 18
+    },
+    {
+      "modelo": "llama3.2",
+      "parametros": "3.2B",
+      "quantizacao": "Q4_K_M",
+      "id": "a80c4f17acd5",
+      "tamanho_gb": 1.88,
+      "carga_a_frio_s": 3.13,
+      "tokens_por_s_mediana": 23.93,
+      "tokens_por_s_media": 24.12,
+      "tokens_por_s_minimo": 20.62,
+      "prompt_tokens_por_s_mediana": 9028.6,
+      "primeiro_token_mediana_s": 0.14,
+      "total_mediana_s": 1.54,
+      "tokens_prompt_medio": 1119,
+      "ram_modelo_mb": 0,
+      "vram_modelo_mb": 2442,
+      "chamadas": 18
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "parametros": "3.1B",
+      "quantizacao": "Q4_K_M",
+      "id": "357c53fb659c",
+      "tamanho_gb": 1.8,
+      "carga_a_frio_s": 2.06,
+      "tokens_por_s_mediana": 27.72,
+      "tokens_por_s_media": 28.62,
+      "tokens_por_s_minimo": 25.6,
+      "prompt_tokens_por_s_mediana": 9912.9,
+      "primeiro_token_mediana_s": 0.12,
+      "total_mediana_s": 1.29,
+      "tokens_prompt_medio": 1103,
+      "ram_modelo_mb": 0,
+      "vram_modelo_mb": 2063,
+      "chamadas": 18
+    },
+    {
+      "modelo": "gemma2:2b",
+      "parametros": "2.6B",
+      "quantizacao": "Q4_0",
+      "id": "8ccf136fdd52",
+      "tamanho_gb": 1.52,
+      "carga_a_frio_s": 2.32,
+      "tokens_por_s_mediana": 31.66,
+      "tokens_por_s_media": 31.34,
+      "tokens_por_s_minimo": 27.93,
+      "prompt_tokens_por_s_mediana": 617.4,
+      "primeiro_token_mediana_s": 1.54,
+      "total_mediana_s": 2.24,
+      "tokens_prompt_medio": 942,
+      "ram_modelo_mb": 0,
+      "vram_modelo_mb": 1836,
+      "chamadas": 18
+    }
+  ],
+  "chamadas": [
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 1,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 5,
+      "tokens_por_s": 50.36,
+      "prompt_tokens_por_s": 31829.4,
+      "primeiro_token_s": 0.08,
+      "total_s": 0.18
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 1,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 5,
+      "tokens_por_s": 52.57,
+      "prompt_tokens_por_s": 5143.6,
+      "primeiro_token_s": 0.23,
+      "total_s": 0.32
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 1,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 16,
+      "tokens_por_s": 45.26,
+      "prompt_tokens_por_s": 23805,
+      "primeiro_token_s": 0.06,
+      "total_s": 0.41
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 1,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 5,
+      "tokens_por_s": 51.71,
+      "prompt_tokens_por_s": 24032.7,
+      "primeiro_token_s": 0.06,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 1,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 200,
+      "tokens_por_s": 42.33,
+      "prompt_tokens_por_s": 24882.5,
+      "primeiro_token_s": 0.05,
+      "total_s": 4.78
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 1,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 5,
+      "tokens_por_s": 52.77,
+      "prompt_tokens_por_s": 23274.7,
+      "primeiro_token_s": 0.07,
+      "total_s": 0.16
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 2,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 5,
+      "tokens_por_s": 53.08,
+      "prompt_tokens_por_s": 23650.8,
+      "primeiro_token_s": 0.06,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 2,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 5,
+      "tokens_por_s": 53.31,
+      "prompt_tokens_por_s": 24282.7,
+      "primeiro_token_s": 0.05,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 2,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 16,
+      "tokens_por_s": 43.58,
+      "prompt_tokens_por_s": 23822.7,
+      "primeiro_token_s": 0.06,
+      "total_s": 0.42
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 2,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 5,
+      "tokens_por_s": 52.81,
+      "prompt_tokens_por_s": 24451.1,
+      "primeiro_token_s": 0.05,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 2,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 200,
+      "tokens_por_s": 42.07,
+      "prompt_tokens_por_s": 25016.8,
+      "primeiro_token_s": 0.05,
+      "total_s": 4.81
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 2,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 5,
+      "tokens_por_s": 53.09,
+      "prompt_tokens_por_s": 23300.4,
+      "primeiro_token_s": 0.06,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 3,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 5,
+      "tokens_por_s": 53.21,
+      "prompt_tokens_por_s": 23881.6,
+      "primeiro_token_s": 0.06,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 3,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 5,
+      "tokens_por_s": 53.72,
+      "prompt_tokens_por_s": 24416.3,
+      "primeiro_token_s": 0.05,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 3,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 16,
+      "tokens_por_s": 45.87,
+      "prompt_tokens_por_s": 23907.2,
+      "primeiro_token_s": 0.05,
+      "total_s": 0.4
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 3,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 5,
+      "tokens_por_s": 52.82,
+      "prompt_tokens_por_s": 24385.5,
+      "primeiro_token_s": 0.05,
+      "total_s": 0.15
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 3,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 200,
+      "tokens_por_s": 42.61,
+      "prompt_tokens_por_s": 24694.9,
+      "primeiro_token_s": 0.05,
+      "total_s": 4.75
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "rodada": 3,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 5,
+      "tokens_por_s": 47.19,
+      "prompt_tokens_por_s": 22354.1,
+      "primeiro_token_s": 0.08,
+      "total_s": 0.17
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 39,
+      "tokens_por_s": 23.27,
+      "prompt_tokens_por_s": 23764.1,
+      "primeiro_token_s": 0.16,
+      "total_s": 1.84
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 39,
+      "tokens_por_s": 23.56,
+      "prompt_tokens_por_s": 7028.2,
+      "primeiro_token_s": 0.17,
+      "total_s": 1.83
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 45,
+      "tokens_por_s": 20.62,
+      "prompt_tokens_por_s": 8085.4,
+      "primeiro_token_s": 0.2,
+      "total_s": 2.39
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 11,
+      "tokens_por_s": 24.35,
+      "prompt_tokens_por_s": 8985.2,
+      "primeiro_token_s": 0.19,
+      "total_s": 0.64
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 29,
+      "tokens_por_s": 23.25,
+      "prompt_tokens_por_s": 9180.7,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.39
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 1,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 10,
+      "tokens_por_s": 25.47,
+      "prompt_tokens_por_s": 8962.2,
+      "primeiro_token_s": 0.14,
+      "total_s": 0.53
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 2,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 39,
+      "tokens_por_s": 24.59,
+      "prompt_tokens_por_s": 9072.1,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.72
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 2,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 39,
+      "tokens_por_s": 24.97,
+      "prompt_tokens_por_s": 9420.1,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.7
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 2,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 45,
+      "tokens_por_s": 24.44,
+      "prompt_tokens_por_s": 8869.8,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.99
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 2,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 11,
+      "tokens_por_s": 25.82,
+      "prompt_tokens_por_s": 9335,
+      "primeiro_token_s": 0.14,
+      "total_s": 0.57
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 2,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 29,
+      "tokens_por_s": 23.17,
+      "prompt_tokens_por_s": 9846.4,
+      "primeiro_token_s": 0.13,
+      "total_s": 1.38
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 2,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 10,
+      "tokens_por_s": 27.09,
+      "prompt_tokens_por_s": 8876.5,
+      "primeiro_token_s": 0.16,
+      "total_s": 0.53
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 3,
+      "pergunta_id": 1,
+      "tokens_prompt": 1121,
+      "tokens_gerados": 39,
+      "tokens_por_s": 23.83,
+      "prompt_tokens_por_s": 8839,
+      "primeiro_token_s": 0.15,
+      "total_s": 1.79
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 3,
+      "pergunta_id": 2,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 39,
+      "tokens_por_s": 22.89,
+      "prompt_tokens_por_s": 9374,
+      "primeiro_token_s": 0.14,
+      "total_s": 1.85
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 3,
+      "pergunta_id": 3,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 45,
+      "tokens_por_s": 24.02,
+      "prompt_tokens_por_s": 8297.2,
+      "primeiro_token_s": 0.17,
+      "total_s": 2.04
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 3,
+      "pergunta_id": 4,
+      "tokens_prompt": 1118,
+      "tokens_gerados": 11,
+      "tokens_por_s": 26.88,
+      "prompt_tokens_por_s": 9381.9,
+      "primeiro_token_s": 0.15,
+      "total_s": 0.55
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 3,
+      "pergunta_id": 5,
+      "tokens_prompt": 1117,
+      "tokens_gerados": 29,
+      "tokens_por_s": 23.16,
+      "prompt_tokens_por_s": 9668.1,
+      "primeiro_token_s": 0.13,
+      "total_s": 1.39
+    },
+    {
+      "modelo": "llama3.2",
+      "rodada": 3,
+      "pergunta_id": 6,
+      "tokens_prompt": 1119,
+      "tokens_gerados": 10,
+      "tokens_por_s": 22.87,
+      "prompt_tokens_por_s": 8216.2,
+      "primeiro_token_s": 0.17,
+      "total_s": 0.6
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 1,
+      "pergunta_id": 1,
+      "tokens_prompt": 1105,
+      "tokens_gerados": 42,
+      "tokens_por_s": 27.23,
+      "prompt_tokens_por_s": 28851.2,
+      "primeiro_token_s": 0.11,
+      "total_s": 1.65
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 1,
+      "pergunta_id": 2,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 22,
+      "tokens_por_s": 28.4,
+      "prompt_tokens_por_s": 9587.5,
+      "primeiro_token_s": 0.13,
+      "total_s": 0.9
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 1,
+      "pergunta_id": 3,
+      "tokens_prompt": 1103,
+      "tokens_gerados": 50,
+      "tokens_por_s": 27.73,
+      "prompt_tokens_por_s": 9776.7,
+      "primeiro_token_s": 0.12,
+      "total_s": 1.93
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 1,
+      "pergunta_id": 4,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 12,
+      "tokens_por_s": 29.84,
+      "prompt_tokens_por_s": 10024.7,
+      "primeiro_token_s": 0.12,
+      "total_s": 0.52
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 1,
+      "pergunta_id": 5,
+      "tokens_prompt": 1101,
+      "tokens_gerados": 129,
+      "tokens_por_s": 27.39,
+      "prompt_tokens_por_s": 10304.6,
+      "primeiro_token_s": 0.12,
+      "total_s": 4.83
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 1,
+      "pergunta_id": 6,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 5,
+      "tokens_por_s": 33.54,
+      "prompt_tokens_por_s": 10032.2,
+      "primeiro_token_s": 0.13,
+      "total_s": 0.27
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 2,
+      "pergunta_id": 1,
+      "tokens_prompt": 1105,
+      "tokens_gerados": 42,
+      "tokens_por_s": 27.23,
+      "prompt_tokens_por_s": 9917.5,
+      "primeiro_token_s": 0.12,
+      "total_s": 1.67
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 2,
+      "pergunta_id": 2,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 22,
+      "tokens_por_s": 27.88,
+      "prompt_tokens_por_s": 9908.3,
+      "primeiro_token_s": 0.12,
+      "total_s": 0.92
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 2,
+      "pergunta_id": 3,
+      "tokens_prompt": 1103,
+      "tokens_gerados": 50,
+      "tokens_por_s": 27.71,
+      "prompt_tokens_por_s": 9822.1,
+      "primeiro_token_s": 0.13,
+      "total_s": 1.93
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 2,
+      "pergunta_id": 4,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 12,
+      "tokens_por_s": 29.17,
+      "prompt_tokens_por_s": 10006.9,
+      "primeiro_token_s": 0.12,
+      "total_s": 0.53
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 2,
+      "pergunta_id": 5,
+      "tokens_prompt": 1101,
+      "tokens_gerados": 129,
+      "tokens_por_s": 26.84,
+      "prompt_tokens_por_s": 10186.1,
+      "primeiro_token_s": 0.12,
+      "total_s": 4.93
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 2,
+      "pergunta_id": 6,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 5,
+      "tokens_por_s": 31.74,
+      "prompt_tokens_por_s": 9810.7,
+      "primeiro_token_s": 0.13,
+      "total_s": 0.29
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 3,
+      "pergunta_id": 1,
+      "tokens_prompt": 1105,
+      "tokens_gerados": 42,
+      "tokens_por_s": 25.6,
+      "prompt_tokens_por_s": 9862.6,
+      "primeiro_token_s": 0.13,
+      "total_s": 1.77
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 3,
+      "pergunta_id": 2,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 22,
+      "tokens_por_s": 27.47,
+      "prompt_tokens_por_s": 9814.8,
+      "primeiro_token_s": 0.13,
+      "total_s": 0.93
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 3,
+      "pergunta_id": 3,
+      "tokens_prompt": 1103,
+      "tokens_gerados": 50,
+      "tokens_por_s": 27.29,
+      "prompt_tokens_por_s": 9789.3,
+      "primeiro_token_s": 0.12,
+      "total_s": 1.96
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 3,
+      "pergunta_id": 4,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 12,
+      "tokens_por_s": 29.76,
+      "prompt_tokens_por_s": 9986.5,
+      "primeiro_token_s": 0.12,
+      "total_s": 0.53
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 3,
+      "pergunta_id": 5,
+      "tokens_prompt": 1101,
+      "tokens_gerados": 129,
+      "tokens_por_s": 26.98,
+      "prompt_tokens_por_s": 10251.9,
+      "primeiro_token_s": 0.12,
+      "total_s": 4.9
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "rodada": 3,
+      "pergunta_id": 6,
+      "tokens_prompt": 1102,
+      "tokens_gerados": 5,
+      "tokens_por_s": 33.35,
+      "prompt_tokens_por_s": 9892.1,
+      "primeiro_token_s": 0.13,
+      "total_s": 0.28
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 1,
+      "pergunta_id": 1,
+      "tokens_prompt": 946,
+      "tokens_gerados": 19,
+      "tokens_por_s": 30.85,
+      "prompt_tokens_por_s": 10082.5,
+      "primeiro_token_s": 0.14,
+      "total_s": 0.76
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 1,
+      "pergunta_id": 2,
+      "tokens_prompt": 940,
+      "tokens_gerados": 29,
+      "tokens_por_s": 31.7,
+      "prompt_tokens_por_s": 657.7,
+      "primeiro_token_s": 1.45,
+      "total_s": 2.36
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 1,
+      "pergunta_id": 3,
+      "tokens_prompt": 943,
+      "tokens_gerados": 23,
+      "tokens_por_s": 31.58,
+      "prompt_tokens_por_s": 645.6,
+      "primeiro_token_s": 1.48,
+      "total_s": 2.21
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 1,
+      "pergunta_id": 4,
+      "tokens_prompt": 942,
+      "tokens_gerados": 12,
+      "tokens_por_s": 32.78,
+      "prompt_tokens_por_s": 661.6,
+      "primeiro_token_s": 1.44,
+      "total_s": 1.8
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 1,
+      "pergunta_id": 5,
+      "tokens_prompt": 941,
+      "tokens_gerados": 20,
+      "tokens_por_s": 32.07,
+      "prompt_tokens_por_s": 652.4,
+      "primeiro_token_s": 1.46,
+      "total_s": 2.08
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 1,
+      "pergunta_id": 6,
+      "tokens_prompt": 942,
+      "tokens_gerados": 31,
+      "tokens_por_s": 31.62,
+      "prompt_tokens_por_s": 633.8,
+      "primeiro_token_s": 1.5,
+      "total_s": 2.48
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 2,
+      "pergunta_id": 1,
+      "tokens_prompt": 946,
+      "tokens_gerados": 19,
+      "tokens_por_s": 30.55,
+      "prompt_tokens_por_s": 616.4,
+      "primeiro_token_s": 1.55,
+      "total_s": 2.17
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 2,
+      "pergunta_id": 2,
+      "tokens_prompt": 940,
+      "tokens_gerados": 29,
+      "tokens_por_s": 31.86,
+      "prompt_tokens_por_s": 644,
+      "primeiro_token_s": 1.48,
+      "total_s": 2.39
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 2,
+      "pergunta_id": 3,
+      "tokens_prompt": 943,
+      "tokens_gerados": 23,
+      "tokens_por_s": 31.23,
+      "prompt_tokens_por_s": 617.2,
+      "primeiro_token_s": 1.55,
+      "total_s": 2.28
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 2,
+      "pergunta_id": 4,
+      "tokens_prompt": 942,
+      "tokens_gerados": 12,
+      "tokens_por_s": 31.09,
+      "prompt_tokens_por_s": 619.5,
+      "primeiro_token_s": 1.55,
+      "total_s": 1.93
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 2,
+      "pergunta_id": 5,
+      "tokens_prompt": 941,
+      "tokens_gerados": 20,
+      "tokens_por_s": 32.03,
+      "prompt_tokens_por_s": 611.4,
+      "primeiro_token_s": 1.56,
+      "total_s": 2.19
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 2,
+      "pergunta_id": 6,
+      "tokens_prompt": 942,
+      "tokens_gerados": 31,
+      "tokens_por_s": 27.93,
+      "prompt_tokens_por_s": 595.5,
+      "primeiro_token_s": 1.6,
+      "total_s": 2.71
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 3,
+      "pergunta_id": 1,
+      "tokens_prompt": 946,
+      "tokens_gerados": 19,
+      "tokens_por_s": 32.05,
+      "prompt_tokens_por_s": 581.1,
+      "primeiro_token_s": 1.69,
+      "total_s": 2.28
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 3,
+      "pergunta_id": 2,
+      "tokens_prompt": 940,
+      "tokens_gerados": 29,
+      "tokens_por_s": 30.36,
+      "prompt_tokens_por_s": 611.6,
+      "primeiro_token_s": 1.55,
+      "total_s": 2.51
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 3,
+      "pergunta_id": 3,
+      "tokens_prompt": 943,
+      "tokens_gerados": 23,
+      "tokens_por_s": 31.76,
+      "prompt_tokens_por_s": 617.6,
+      "primeiro_token_s": 1.55,
+      "total_s": 2.27
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 3,
+      "pergunta_id": 4,
+      "tokens_prompt": 942,
+      "tokens_gerados": 12,
+      "tokens_por_s": 32.75,
+      "prompt_tokens_por_s": 616.6,
+      "primeiro_token_s": 1.54,
+      "total_s": 1.91
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 3,
+      "pergunta_id": 5,
+      "tokens_prompt": 941,
+      "tokens_gerados": 20,
+      "tokens_por_s": 31.71,
+      "prompt_tokens_por_s": 616.7,
+      "primeiro_token_s": 1.54,
+      "total_s": 2.17
+    },
+    {
+      "modelo": "gemma2:2b",
+      "rodada": 3,
+      "pergunta_id": 6,
+      "tokens_prompt": 942,
+      "tokens_gerados": 31,
+      "tokens_por_s": 30.27,
+      "prompt_tokens_por_s": 603.7,
+      "primeiro_token_s": 1.58,
+      "total_s": 2.6
+    }
+  ],
+  "respostas": [
+    {
+      "modelo": "llama3.2:1b",
+      "pergunta": "Qual é a tolerância de atraso de uma reserva?",
+      "resposta": "Não encontrou."
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "pergunta": "Quais equipamentos exigem treinamento?",
+      "resposta": "Não encontrou."
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "pergunta": "Posso entrar no laboratório de bermuda?",
+      "resposta": "Não, não é permitido entrar no laboratório de bermuda."
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "pergunta": "Quantas máquinas o laboratório tem?",
+      "resposta": "Não encontrou."
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "pergunta": "Como faço para cancelar uma reserva?",
+      "resposta": "Para cancelar uma reserva no AcademAI, você precisa seguir os seguintes passos:\n\n1. **Verifique se a reserva está pendente**: Verifique se a reserva está pendente e não foi aprovada ou rejeitada.\n2. **Agende uma validação presencial**: Agende uma validação presencial com um dos responsáveis do laboratório.\n3. **Reserve o horário**: Reserve o horário da validação presencial.\n4. **Aproveite o acesso**: Após a validação presencial, você terá acesso ao laboratório e pode reservar os equipamentos diretamente pelo sistema.\n\nAlém disso, você também pode cancelar uma reserva de várias maneiras:\n\n* **Máquina**: Você pode cancelar uma reserva de uma máquina específica, mas isso não é permitido para máquinas em manutenção.\n* **Equipamento**: Você pode cancelar uma reserva de um equipamento específ"
+    },
+    {
+      "modelo": "llama3.2:1b",
+      "pergunta": "Qual é o horário disponível para reservas?",
+      "resposta": "Não encontrou."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Qual é a tolerância de atraso de uma reserva?",
+      "resposta": "A tolerância de atraso de uma reserva é de 10 minutos. Após esse período, o horário é disponibilizado para outros usuários presentes no laboratório."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Quais equipamentos exigem treinamento?",
+      "resposta": "Os equipamentos que exigem treinamento são: Impressora 3D Finder, Impressora 3D Bambu LAB, Cortadora a Laser e Prototipadora."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Posso entrar no laboratório de bermuda?",
+      "resposta": "Não, você não pode entrar no laboratório com bermuda. A regra de vestimenta proíbe a entrada com bermuda, chinelos, saias, vestidos ou regatas."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Quantas máquinas o laboratório tem?",
+      "resposta": "O laboratório tem 17 máquinas."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Como faço para cancelar uma reserva?",
+      "resposta": "Para cancelar uma reserva, você pode fazê-lo diretamente pelo sistema, enquanto a reserva estiver pendente ou aprovada."
+    },
+    {
+      "modelo": "llama3.2",
+      "pergunta": "Qual é o horário disponível para reservas?",
+      "resposta": "Não encontrou a informação no contexto."
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "pergunta": "Qual é a tolerância de atraso de uma reserva?",
+      "resposta": "A tolerância de atraso de uma reserva no laboratório é de 10 minutos. Após esse período, o horário é disponibilizado para outros usuários presentes no laboratório."
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "pergunta": "Quais equipamentos exigem treinamento?",
+      "resposta": "Os equipamentos que exigem treinamento no laboratório são:\n\n- Impressora 3D Finder"
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "pergunta": "Posso entrar no laboratório de bermuda?",
+      "resposta": "Não, você não pode entrar no laboratório de bermuda. A regra de vestimenta é estritamente proibida para segurança, pois o espaço tem equipamentos com partes móveis, aquecidas e cortantes."
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "pergunta": "Quantas máquinas o laboratório tem?",
+      "resposta": "O laboratório tem 17 máquinas."
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "pergunta": "Como faço para cancelar uma reserva?",
+      "resposta": "Para cancelar uma reserva no AcademAI, o usuário deve acessar o sistema e verificar as reservas pendentes ou aprovadas. Em seguida, eles devem selecionar a reserva que deseja cancelar e seguir as instruções de cancelamento, que geralmente incluem confirmar a ação. Uma reserva pendente pode ser cancelada a qualquer momento, enquanto uma reserva aprovada pode ser cancelada até o horário de início da reserva, se houver espaço disponível para a reserva. Se a reserva já começou, a única opção é aguardar até o horário final da reserva."
+    },
+    {
+      "modelo": "qwen2.5:3b",
+      "pergunta": "Qual é o horário disponível para reservas?",
+      "resposta": "Não encontrou."
+    },
+    {
+      "modelo": "gemma2:2b",
+      "pergunta": "Qual é a tolerância de atraso de uma reserva?",
+      "resposta": "A tolerância de atraso de uma reserva é de 10 minutos."
+    },
+    {
+      "modelo": "gemma2:2b",
+      "pergunta": "Quais equipamentos exigem treinamento?",
+      "resposta": "Os equipamentos que exigem treinamento são: Impressora 3D Finder, Cortadora a Laser e Prototipadora."
+    },
+    {
+      "modelo": "gemma2:2b",
+      "pergunta": "Posso entrar no laboratório de bermuda?",
+      "resposta": "Não, é proibido entrar com bermuda, chinelos, saias, vestidos ou regatas."
+    },
+    {
+      "modelo": "gemma2:2b",
+      "pergunta": "Quantas máquinas o laboratório tem?",
+      "resposta": "O laboratório tem 17 máquinas."
+    },
+    {
+      "modelo": "gemma2:2b",
+      "pergunta": "Como faço para cancelar uma reserva?",
+      "resposta": "Uma reserva pode ser cancelada pelo próprio usuário enquanto estiver pendente ou aprovada."
+    },
+    {
+      "modelo": "gemma2:2b",
+      "pergunta": "Qual é o horário disponível para reservas?",
+      "resposta": "As reservas têm tolerância de 10 minutos. Após esse período, o horário é disponibilizado para outros usuários presentes no laboratório."
+    }
+  ]
+}

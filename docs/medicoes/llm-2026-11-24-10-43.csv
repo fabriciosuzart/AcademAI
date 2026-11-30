@@ -1,0 +1,7 @@
+modelo,rodada,pergunta_id,tokens_prompt,tokens_gerados,tokens_por_s,prompt_tokens_por_s,primeiro_token_s,total_s
+"llama3.2",1,1,1121,39,25.99,22305.4,0.13,1.63
+"llama3.2",1,2,1118,39,26.11,8911.3,0.14,1.63
+"llama3.2",1,3,1119,45,25.7,9308.7,0.14,1.89
+"llama3.2",1,4,1118,11,27.51,9230.4,0.13,0.53
+"llama3.2",1,5,1117,29,24.92,9970.5,0.13,1.29
+"llama3.2",1,6,1119,10,24.34,8200.3,0.15,0.57

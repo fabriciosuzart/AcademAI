@@ -1,0 +1,25 @@
+
+> backend@1.0.0 test:api
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --testPathIgnorePatterns=/node_modules/ --testPathPatterns=tests/api.test.js
+
+(node:17202) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17202) Warning: `--localstorage-file` was provided without a valid path
+PASS tests/api.test.js
+  Testes da API de Equipamentos
+    ✓ deve retornar uma lista de equipamentos com status 200 (46 ms)
+    ✓ deve retornar 404 para um equipamento que não existe (6 ms)
+  Autenticação e controle de acesso
+    ✓ mensagem genérica para e-mail inexistente e senha errada (RF02) (555 ms)
+    ✓ rota protegida sem token responde 401 (RNF05) (2 ms)
+    ✓ estudante não lê estatísticas nem dados de outro usuário (RNF30/RNF28) (564 ms)
+    ✓ decisão de reserva só aceita APROVADA ou REJEITADA (RF14) (280 ms)
+  Regras de reserva (RF08)
+    ✓ são públicas para as telas montarem as opções (2 ms)
+    ✓ só o administrador altera (277 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        1.927 s, estimated 2 s
+Ran all test suites matching tests/api.test.js.

@@ -1,0 +1,64 @@
+
+> backend@1.0.0 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --testTimeout=60000
+
+(node:16997) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16997) Warning: `--localstorage-file` was provided without a valid path
+PASS tests/regras.test.js
+(node:16994) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16995) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16996) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16996) Warning: `--localstorage-file` was provided without a valid path
+PASS tests/chat_intent.test.js
+(node:16995) Warning: `--localstorage-file` was provided without a valid path
+PASS tests/ajustes.test.js
+  ● Console
+
+    console.log
+      ⚠️ SMTP não configurado. E-mails serão apenas logados no console.
+
+      at log (notificacoes.js:37:13)
+
+(node:16994) Warning: `--localstorage-file` was provided without a valid path
+PASS tests/rag.test.js (10.016 s)
+  ● Console
+
+    console.error
+         ❌ Erro ao ler manual.pdf: Docling: Conversão falhou.
+
+      131 |             log(`   ✅ Lido: ${arquivo}`);
+      132 |         } catch (error) {
+    > 133 |             console.error(`   ❌ Erro ao ler ${arquivo}:`, error.message);
+          |                     ^
+      134 |         }
+      135 |     }
+      136 |     return blocos;
+
+      at error (rag.js:133:21)
+      at Object.<anonymous> (tests/rag.test.js:78:24)
+
+    console.error
+      
+      ❌ Erro ao vetorizar bloco de s: falhou
+
+      157 |             if (progresso) process.stdout.write('.');
+      158 |         } catch (e) {
+    > 159 |             console.error(`\n❌ Erro ao vetorizar bloco de ${bloco.source}:`, e.message);
+          |                     ^
+      160 |         }
+      161 |     }
+      162 |     return vetores;
+
+      at error (rag.js:159:21)
+      at Object.<anonymous> (tests/rag.test.js:87:19)
+
+
+Test Suites: 4 passed, 4 total
+Tests:       74 passed, 74 total
+Snapshots:   0 total
+Time:        10.319 s, estimated 11 s
+Ran all test suites.

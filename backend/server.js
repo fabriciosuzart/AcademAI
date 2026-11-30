@@ -2270,6 +2270,53 @@ app.get('/api/audit-logs', authMiddleware, roleMiddleware(['ADMIN']), async (req
     }
 });
 
+// --- CONTATO (Envia mensagem para o e-mail oficial do TCC via SMTP) ---
+app.post('/api/contact', async (req, res) => {
+    try {
+        const { nome, email, assunto, mensagem } = req.body ?? {};
+        if (!nome?.trim() || !email?.trim() || !assunto?.trim() || !mensagem?.trim()) {
+            return res.status(400).json({ error: 'Preencha todos os campos do formulário.' });
+        }
+
+        const destino = process.env.CONTACT_EMAIL || process.env.SMTP_USER;
+        if (!destino) {
+            return res.status(503).json({ error: 'E-mail de destino não configurado no servidor.' });
+        }
+
+        const mapaAssuntos = {
+            duvida: 'Dúvida Geral',
+            projeto: 'Ajuda com Projeto',
+            equipamento: 'Problema em Equipamento',
+            sugestao: 'Sugestão',
+        };
+        const assuntoLegivel = mapaAssuntos[assunto] || assunto;
+
+        const corpoHtml = `
+            <p><strong>Nome:</strong> ${escaparHtml(nome.trim())}</p>
+            <p><strong>E-mail para resposta:</strong> ${escaparHtml(email.trim())}</p>
+            <p><strong>Assunto:</strong> ${escaparHtml(assuntoLegivel)}</p>
+            <hr>
+            <p><strong>Mensagem:</strong><br>${escaparHtml(mensagem.trim()).replace(/\n/g, '<br>')}</p>
+        `;
+
+        const enviado = await enviarEmail(
+            destino,
+            `[AcademAI Contato] ${assuntoLegivel} - ${nome.trim()}`,
+            corpoHtml
+        );
+
+        if (!enviado) {
+            return res.status(502).json({ error: 'Não foi possível enviar a mensagem no momento. Tente novamente mais tarde.' });
+        }
+
+        res.json({ message: 'Mensagem enviada com sucesso! Nossa equipe responderá em breve.' });
+    } catch (error) {
+        console.error('❌ Erro na rota de contato:', error);
+        res.status(500).json({ error: 'Erro interno ao enviar mensagem.' });
+    }
+});
+
+
 // GET /api/reports/summary — relatorios basicos (RF30), so ADMIN.
 app.get('/api/reports/summary', authMiddleware, roleMiddleware(['ADMIN']), async (req, res) => {
     try {
